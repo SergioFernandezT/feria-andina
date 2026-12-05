@@ -1,6 +1,7 @@
 import { screen, waitFor } from "@testing-library/react"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 import { App } from "./App"
+import { agregarProductoCarrito } from "./features/pedidos/carritoSlice"
 import { renderWithProviders } from "./utils/test-utils"
 
 const usuario = {
@@ -160,6 +161,23 @@ describe("login de Feria Andina", () => {
     await user.click(screen.getByRole("button", { name: "Ingresar" }))
     await screen.findByRole("heading", { name: "Hola, Usuario Demo" })
 
+    store.dispatch(
+      agregarProductoCarrito({
+        producto: {
+          id: 8,
+          cooperativa_id: 2,
+          cooperativa_nombre: "Cooperativa Miel del Norte",
+          sku: "MN-008",
+          nombre: "Miel de abeja",
+          descripcion: "Miel regional.",
+          precio: 2500,
+          stock_disponible: 5,
+        },
+        cantidad: 1,
+      }),
+    )
+    expect(store.getState().carrito.items).toHaveLength(1)
+
     await user.click(screen.getByRole("button", { name: "Cerrar sesión" }))
 
     expect(
@@ -170,5 +188,7 @@ describe("login de Feria Andina", () => {
       ),
     ).toBeInTheDocument()
     expect(store.getState().productosApi.queries).toEqual({})
+    expect(store.getState().pedidosApi.queries).toEqual({})
+    expect(store.getState().carrito.items).toEqual([])
   })
 })

@@ -3,6 +3,8 @@ import { combineSlices, configureStore } from "@reduxjs/toolkit"
 import { setupListeners } from "@reduxjs/toolkit/query"
 import { autenticacionApi } from "../features/autenticacion/autenticacionApi"
 import { autenticacionSlice } from "../features/autenticacion/autenticacionSlice"
+import { carritoSlice } from "../features/pedidos/carritoSlice"
+import { pedidosApi } from "../features/pedidos/pedidosApi"
 import { productosApi } from "../features/productos/productosApi"
 
 // `combineSlices` automatically combines the reducers using
@@ -10,6 +12,8 @@ import { productosApi } from "../features/productos/productosApi"
 const rootReducer = combineSlices(
   autenticacionApi,
   autenticacionSlice,
+  carritoSlice,
+  pedidosApi,
   productosApi,
 )
 // Infer the `RootState` type from the root reducer
@@ -25,6 +29,7 @@ export const makeStore = (preloadedState?: Partial<RootState>) => {
     middleware: getDefaultMiddleware =>
       getDefaultMiddleware().concat(
         autenticacionApi.middleware,
+        pedidosApi.middleware,
         productosApi.middleware,
       ),
     preloadedState,

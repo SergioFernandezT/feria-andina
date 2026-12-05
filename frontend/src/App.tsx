@@ -15,6 +15,10 @@ import {
   sesionIniciada,
 } from "./features/autenticacion/autenticacionSlice"
 import { Login } from "./features/autenticacion/Login"
+import { vaciarCarrito } from "./features/pedidos/carritoSlice"
+import { PedidosComprador } from "./features/pedidos/PedidosComprador"
+import { pedidosApi } from "./features/pedidos/pedidosApi"
+import { PedidosCooperativa } from "./features/pedidos/PedidosCooperativa"
 import { Productos } from "./features/productos/Productos"
 import { productosApi } from "./features/productos/productosApi"
 
@@ -28,6 +32,9 @@ export const App = () => {
   const [obtenerPerfil] = useLazyObtenerPerfilQuery()
   const [cerrarSesionApi, estadoCierre] = useCerrarSesionMutation()
   const [error, setError] = useState<string | null>(null)
+  const [seccionCooperativa, setSeccionCooperativa] = useState<
+    "productos" | "pedidos"
+  >("productos")
   const restauracionIniciada = useRef(false)
 
   useEffect(() => {
@@ -82,8 +89,11 @@ export const App = () => {
     try {
       await cerrarSesionApi().unwrap()
       dispatch(autenticacionApi.util.resetApiState())
+      dispatch(pedidosApi.util.resetApiState())
       dispatch(productosApi.util.resetApiState())
+      dispatch(vaciarCarrito())
       dispatch(sesionCerrada())
+      setSeccionCooperativa("productos")
     } catch (errorCierre) {
       setError(obtenerMensajeError(errorCierre))
     }
@@ -157,17 +167,40 @@ export const App = () => {
               </p>
             )}
             {usuario.membresiaActiva ? (
-              <Productos rol={usuario.membresiaActiva.rol} />
+              <>
+                <nav
+                  aria-label="Secciones de la cooperativa"
+                  className="panel-secciones"
+                >
+                  <button
+                    aria-current={
+                      seccionCooperativa === "productos" ? "page" : undefined
+                    }
+                    className="panel-seccion-enlace"
+                    onClick={() => setSeccionCooperativa("productos")}
+                    type="button"
+                  >
+                    Productos
+                  </button>
+                  <button
+                    aria-current={
+                      seccionCooperativa === "pedidos" ? "page" : undefined
+                    }
+                    className="panel-seccion-enlace"
+                    onClick={() => setSeccionCooperativa("pedidos")}
+                    type="button"
+                  >
+                    Pedidos
+                  </button>
+                </nav>
+                {seccionCooperativa === "productos" ? (
+                  <Productos rol={usuario.membresiaActiva.rol} />
+                ) : (
+                  <PedidosCooperativa />
+                )}
+              </>
             ) : (
-              <output className="dashboard-sin-membresia">
-                <span className="dashboard-sin-membresia-titulo">
-                  No tenés una membresía activa
-                </span>
-                <span className="dashboard-sin-membresia-texto">
-                  Tu cuenta todavía no está vinculada a una cooperativa. Cuando
-                  se active tu membresía, vas a poder consultar su catálogo.
-                </span>
-              </output>
+              <PedidosComprador />
             )}
           </section>
         ) : (
