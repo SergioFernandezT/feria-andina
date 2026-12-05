@@ -3,10 +3,15 @@ import { combineSlices, configureStore } from "@reduxjs/toolkit"
 import { setupListeners } from "@reduxjs/toolkit/query"
 import { autenticacionApi } from "../features/autenticacion/autenticacionApi"
 import { autenticacionSlice } from "../features/autenticacion/autenticacionSlice"
+import { productosApi } from "../features/productos/productosApi"
 
 // `combineSlices` automatically combines the reducers using
 // their `reducerPath`s, therefore we no longer need to call `combineReducers`.
-const rootReducer = combineSlices(autenticacionApi, autenticacionSlice)
+const rootReducer = combineSlices(
+  autenticacionApi,
+  autenticacionSlice,
+  productosApi,
+)
 // Infer the `RootState` type from the root reducer
 export type RootState = ReturnType<typeof rootReducer>
 
@@ -18,7 +23,10 @@ export const makeStore = (preloadedState?: Partial<RootState>) => {
     // Adding the api middleware enables caching, invalidation, polling,
     // and other useful features of `rtk-query`.
     middleware: getDefaultMiddleware =>
-      getDefaultMiddleware().concat(autenticacionApi.middleware),
+      getDefaultMiddleware().concat(
+        autenticacionApi.middleware,
+        productosApi.middleware,
+      ),
     preloadedState,
   })
   // configure listeners using the provided defaults

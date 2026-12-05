@@ -15,6 +15,8 @@ import {
   sesionIniciada,
 } from "./features/autenticacion/autenticacionSlice"
 import { Login } from "./features/autenticacion/Login"
+import { Productos } from "./features/productos/Productos"
+import { productosApi } from "./features/productos/productosApi"
 
 export const App = () => {
   const dispatch = useAppDispatch()
@@ -80,6 +82,7 @@ export const App = () => {
     try {
       await cerrarSesionApi().unwrap()
       dispatch(autenticacionApi.util.resetApiState())
+      dispatch(productosApi.util.resetApiState())
       dispatch(sesionCerrada())
     } catch (errorCierre) {
       setError(obtenerMensajeError(errorCierre))
@@ -102,8 +105,8 @@ export const App = () => {
           <p className="presentacion-etiqueta">Crecemos en comunidad</p>
           <h1>El trabajo de todos, más cerca.</h1>
           <p className="presentacion-descripcion">
-            Un espacio para acompañar a las cooperativas y acercar sus
-            productos a más personas.
+            Un espacio para acompañar a las cooperativas y acercar sus productos
+            a más personas.
           </p>
         </div>
 
@@ -116,30 +119,56 @@ export const App = () => {
         <p className="presentacion-pie">Hecho con las manos y el corazón.</p>
       </aside>
 
-      <section aria-live="polite" className="panel-contenido">
+      <section
+        aria-live="polite"
+        className={`panel-contenido${usuario ? " panel-contenido-dashboard" : ""}`}
+      >
         {inicializando ? (
           <output className="estado-cargando">
             <span aria-hidden="true" className="indicador-carga" />
             <p>Verificando tu sesión…</p>
           </output>
         ) : usuario ? (
-          <section aria-labelledby="sesion-title" className="panel-sesion">
-            <p className="sesion-etiqueta">Sesión iniciada</p>
-            <h2 id="sesion-title">Hola, {usuario.nombre}</h2>
-            <p className="sesion-email">{usuario.email}</p>
+          <section aria-labelledby="sesion-title" className="panel-dashboard">
+            <header className="panel-dashboard-encabezado">
+              <div>
+                <p className="sesion-etiqueta">Sesión iniciada</p>
+                <h2 id="sesion-title">Hola, {usuario.nombre}</h2>
+                <p className="sesion-email">{usuario.email}</p>
+                {usuario.membresiaActiva && (
+                  <p className="dashboard-cooperativa">
+                    {usuario.membresiaActiva.cooperativaNombre}
+                    <span>{usuario.membresiaActiva.rol}</span>
+                  </p>
+                )}
+              </div>
+              <button
+                className="boton-salir"
+                disabled={estadoCierre.isLoading}
+                onClick={() => void salir()}
+                type="button"
+              >
+                {estadoCierre.isLoading ? "Cerrando sesión…" : "Cerrar sesión"}
+              </button>
+            </header>
             {error && (
               <p className="mensaje-error" role="alert">
                 {error}
               </p>
             )}
-            <button
-              className="boton-salir"
-              disabled={estadoCierre.isLoading}
-              onClick={() => void salir()}
-              type="button"
-            >
-              {estadoCierre.isLoading ? "Cerrando sesión…" : "Cerrar sesión"}
-            </button>
+            {usuario.membresiaActiva ? (
+              <Productos rol={usuario.membresiaActiva.rol} />
+            ) : (
+              <output className="dashboard-sin-membresia">
+                <span className="dashboard-sin-membresia-titulo">
+                  No tenés una membresía activa
+                </span>
+                <span className="dashboard-sin-membresia-texto">
+                  Tu cuenta todavía no está vinculada a una cooperativa. Cuando
+                  se active tu membresía, vas a poder consultar su catálogo.
+                </span>
+              </output>
+            )}
           </section>
         ) : (
           <Login

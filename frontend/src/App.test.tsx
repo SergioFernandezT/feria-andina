@@ -7,6 +7,11 @@ const usuario = {
   id: 4,
   nombre: "Usuario Demo",
   email: "demo@feria-andina.test",
+  membresiaActiva: {
+    cooperativaId: 2,
+    cooperativaNombre: "Cooperativa Miel del Norte",
+    rol: "vendedor" as const,
+  },
 }
 
 const sesion = {
@@ -18,12 +23,12 @@ const sesion = {
 
 let refreshValido: boolean
 let credencialesValidas: boolean
-const RequestOriginal = globalThis.Request
 
 function crearRespuesta(status: number, cuerpo: unknown): Response {
   return new Response(status === 204 ? null : JSON.stringify(cuerpo), {
     status,
-    headers: status === 204 ? undefined : { "content-type": "application/json" },
+    headers:
+      status === 204 ? undefined : { "content-type": "application/json" },
   })
 }
 
@@ -42,20 +47,6 @@ function obtenerUrl(request: RequestInfo | URL): string {
 beforeEach(() => {
   refreshValido = false
   credencialesValidas = true
-
-  vi.stubGlobal(
-    "Request",
-    class extends RequestOriginal {
-      constructor(input: RequestInfo | URL, init?: RequestInit) {
-        super(
-          typeof input === "string"
-            ? new URL(input, "http://localhost:3000")
-            : input,
-          init,
-        )
-      }
-    },
-  )
 
   vi.stubGlobal(
     "fetch",
@@ -82,6 +73,10 @@ beforeEach(() => {
         return crearRespuesta(204, null)
       }
 
+      if (url.includes("/api/productos")) {
+        return crearRespuesta(200, [])
+      }
+
       return crearRespuesta(404, { error: "Ruta no encontrada" })
     }),
   )
@@ -95,8 +90,9 @@ describe("login de Feria Andina", () => {
   it("muestra campos requeridos y permite mostrar u ocultar la contraseña", async () => {
     const { user } = renderWithProviders(<App />)
 
-    expect(await screen.findByRole("heading", { name: "Qué bueno verte" }))
-      .toBeInTheDocument()
+    expect(
+      await screen.findByRole("heading", { name: "Qué bueno verte" }),
+    ).toBeInTheDocument()
 
     const email = screen.getByLabelText("Correo electrónico")
     const contrasena = screen.getByLabelText("Contraseña")
@@ -149,12 +145,12 @@ describe("login de Feria Andina", () => {
       await screen.findByRole("heading", { name: "Hola, Usuario Demo" }),
     ).toBeInTheDocument()
     await waitFor(() => {
-      expect(vi.mocked(fetch)).toHaveBeenCalledTimes(2)
+      expect(vi.mocked(fetch)).toHaveBeenCalledTimes(3)
     })
   })
 
   it("cierra sesión y vuelve al formulario", async () => {
-    const { user } = renderWithProviders(<App />)
+    const { store, user } = renderWithProviders(<App />)
 
     await user.type(
       await screen.findByLabelText("Correo electrónico"),
@@ -166,7 +162,13 @@ describe("login de Feria Andina", () => {
 
     await user.click(screen.getByRole("button", { name: "Cerrar sesión" }))
 
-    expect(await screen.findByRole("heading", { name: "Qué bueno verte" }, { timeout: 3000 }))
-      .toBeInTheDocument()
+    expect(
+      await screen.findByRole(
+        "heading",
+        { name: "Qué bueno verte" },
+        { timeout: 3000 },
+      ),
+    ).toBeInTheDocument()
+    expect(store.getState().productosApi.queries).toEqual({})
   })
 })

@@ -4,6 +4,11 @@ export type UsuarioAutenticado = {
   id: number
   nombre: string
   email: string
+  membresiaActiva: {
+    cooperativaId: number
+    cooperativaNombre: string
+    rol: "admin" | "vendedor"
+  } | null
 }
 
 export type SesionAutenticacion = {
@@ -13,7 +18,7 @@ export type SesionAutenticacion = {
   usuario: UsuarioAutenticado
 }
 
-export type CredencialesLogin ={
+export type CredencialesLogin = {
   email: string
   contrasena: string
 }

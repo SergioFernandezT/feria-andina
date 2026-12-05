@@ -12,9 +12,17 @@ export interface UsuarioAutenticado {
     id: number;
     nombre: string;
     email: string;
+    membresiaActiva: {
+        cooperativaId: number;
+        cooperativaNombre: string;
+        rol: "admin" | "vendedor";
+    } | null;
 }
 
-interface UsuarioRegistro extends UsuarioAutenticado {
+interface UsuarioRegistro {
+    id: number;
+    nombre: string;
+    email: string;
     activo: boolean;
 }
 
@@ -26,6 +34,13 @@ interface CredencialUsuario {
 export interface DatosAutenticacion {
     usuarios: UsuarioRegistro[];
     credenciales_usuario: CredencialUsuario[];
+    cooperativas: { id: number; nombre: string }[];
+    cooperativa_usuarios: {
+        cooperativa_id: number;
+        usuario_id: number;
+        rol: string;
+        activo: boolean;
+    }[];
 }
 
 interface CuerpoLogin {
@@ -70,7 +85,7 @@ export function crearRouterAutenticacion(datos: DatosAutenticacion, secretoJwt: 
             return res.status(401).json({ error: "Credenciales inválidas" });
         }
 
-        return responderSesion(res, usuario, sesiones, secretoJwt, opcionesCookie);
+        return responderSesion(res, usuario, datos, sesiones, secretoJwt, opcionesCookie);
     });
 
     router.post("/refresh", (req, res) => {
@@ -94,7 +109,7 @@ export function crearRouterAutenticacion(datos: DatosAutenticacion, secretoJwt: 
             return res.status(401).json({ error: "Sesión inválida o vencida" });
         }
 
-        return responderSesion(res, usuario, sesiones, secretoJwt, opcionesCookie);
+        return responderSesion(res, usuario, datos, sesiones, secretoJwt, opcionesCookie);
     });
 
     router.post("/logout", (req, res) => {
@@ -118,7 +133,7 @@ export function crearRouterAutenticacion(datos: DatosAutenticacion, secretoJwt: 
             return res.status(401).json({ error: "Autenticación requerida" });
         }
 
-        return res.json(perfilPublico(usuario));
+        return res.json(perfilPublico(usuario, datos));
     });
 
     return router;
@@ -148,7 +163,8 @@ async function autenticarUsuario(
 
 function responderSesion(
     res: Response,
-    usuario: UsuarioAutenticado,
+    usuario: UsuarioRegistro,
+    datos: DatosAutenticacion,
     sesiones: Map<string, SesionRefresh>,
     secretoJwt: string,
     opcionesCookie: OpcionesCookieRefresh
@@ -174,15 +190,38 @@ function responderSesion(
         accessToken: crearTokenAcceso(usuario.id, secretoJwt),
         tokenType: "Bearer",
         expiresIn: DURACION_TOKEN_ACCESO_SEGUNDOS,
-        usuario: perfilPublico(usuario)
+        usuario: perfilPublico(usuario, datos)
     });
 }
 
-function perfilPublico(usuario: UsuarioAutenticado): UsuarioAutenticado {
+function perfilPublico(
+    usuario: UsuarioRegistro,
+    datos: DatosAutenticacion
+): UsuarioAutenticado {
+    const membresias = datos.cooperativa_usuarios.filter(
+        (item) => item.usuario_id === usuario.id && item.activo
+    );
+    const membresia = membresias.length === 1 ? membresias[0] : undefined;
+    const cooperativa = membresia
+        ? datos.cooperativas.find((item) => item.id === membresia.cooperativa_id)
+        : undefined;
+    const rol =
+        membresia?.rol === "admin" || membresia?.rol === "vendedor"
+            ? membresia.rol
+            : null;
+
     return {
         id: usuario.id,
         nombre: usuario.nombre,
-        email: usuario.email
+        email: usuario.email,
+        membresiaActiva:
+            membresia && cooperativa && rol
+                ? {
+                      cooperativaId: cooperativa.id,
+                      cooperativaNombre: cooperativa.nombre,
+                      rol
+                  }
+                : null
     };
 }
 

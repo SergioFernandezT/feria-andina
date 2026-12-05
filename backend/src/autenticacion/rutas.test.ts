@@ -82,14 +82,31 @@ describe("rutas de autenticación", () => {
             accessToken: string;
             tokenType: string;
             expiresIn: number;
-            usuario: { id: number; nombre: string; email: string };
+            usuario: {
+                id: number;
+                nombre: string;
+                email: string;
+                membresiaActiva: {
+                    cooperativaId: number;
+                    cooperativaNombre: string;
+                    rol: string;
+                } | null;
+            };
         };
 
         expect(respuesta.status).toBe(200);
         expect(cuerpo).toMatchObject({
             tokenType: "Bearer",
             expiresIn: 900,
-            usuario: { id: 4, email: EMAIL_DEMO }
+            usuario: {
+                id: 4,
+                email: EMAIL_DEMO,
+                membresiaActiva: {
+                    cooperativaId: 2,
+                    cooperativaNombre: "Cooperativa Miel del Norte",
+                    rol: "vendedor"
+                }
+            }
         });
         expect(respuesta.headers.get("set-cookie")).toMatch(/httponly/i);
 
@@ -99,6 +116,19 @@ describe("rutas de autenticación", () => {
 
         expect(perfil.status).toBe(200);
         await expect(perfil.json()).resolves.toEqual(cuerpo.usuario);
+    });
+
+    it("devuelve membresia nula para un comprador sin cooperativa", async () => {
+        const respuesta = await iniciarSesion({
+            email: "comprador@feria-andina.test",
+            contrasena: "CompradorDemo-2026!"
+        });
+        const cuerpo = await respuesta.json() as {
+            usuario: { membresiaActiva: unknown };
+        };
+
+        expect(respuesta.status).toBe(200);
+        expect(cuerpo.usuario.membresiaActiva).toBeNull();
     });
 
     it("rota el token refresh y rechaza su reutilización", async () => {

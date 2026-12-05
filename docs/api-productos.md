@@ -4,6 +4,8 @@ Las rutas usan `Authorization: Bearer <accessToken>`. La cooperativa y el rol se
 
 Los vendedores pueden consultar productos activos. Solo los administradores pueden crear, modificar o dar de baja productos. Si el usuario no tiene una única membresía activa, la API responde `403`.
 
+El perfil de autenticación (`GET /api/auth/me`, login y refresh) incluye `membresiaActiva` con `cooperativaId`, `cooperativaNombre` y `rol` (`admin` o `vendedor`). Si no hay una única membresía válida, el valor es `null`. El frontend usa el rol para mostrar controles, pero la API vuelve a comprobar los permisos en cada operación.
+
 ## Listar productos
 
 `GET /api/productos`
