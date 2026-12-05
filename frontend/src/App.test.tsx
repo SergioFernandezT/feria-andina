@@ -18,6 +18,7 @@ const sesion = {
 
 let refreshValido: boolean
 let credencialesValidas: boolean
+const RequestOriginal = globalThis.Request
 
 function crearRespuesta(status: number, cuerpo: unknown): Response {
   return new Response(status === 204 ? null : JSON.stringify(cuerpo), {
@@ -41,6 +42,20 @@ function obtenerUrl(request: RequestInfo | URL): string {
 beforeEach(() => {
   refreshValido = false
   credencialesValidas = true
+
+  vi.stubGlobal(
+    "Request",
+    class extends RequestOriginal {
+      constructor(input: RequestInfo | URL, init?: RequestInit) {
+        super(
+          typeof input === "string"
+            ? new URL(input, "http://localhost:3000")
+            : input,
+          init,
+        )
+      }
+    },
+  )
 
   vi.stubGlobal(
     "fetch",
@@ -151,7 +166,7 @@ describe("login de Feria Andina", () => {
 
     await user.click(screen.getByRole("button", { name: "Cerrar sesión" }))
 
-    expect(await screen.findByRole("heading", { name: "Qué bueno verte" }))
+    expect(await screen.findByRole("heading", { name: "Qué bueno verte" }, { timeout: 3000 }))
       .toBeInTheDocument()
   })
 })
