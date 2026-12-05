@@ -37,10 +37,21 @@
             "email": "sofia.quispe@example.com",
             "activo": true,
             "creado_en": "2026-12-02T09:20:00Z"
+        },
+        {
+            "id": 4,
+            "nombre": "Usuario Demo",
+            "email": "demo@feria-andina.test",
+            "activo": true,
+            "creado_en": "2026-12-04T23:00:00Z"
         }
     ],
-    "credenciales_usuario": [],
-    "sesiones_refresh": [],
+    "credenciales_usuario": [
+        {
+            "usuario_id": 4,
+            "hash_contrasena": "scrypt$b1-sF7tbrAWm-8LCHLo0Rw$r10Q3cfV6PT-C90-7htYLhiyxYSPDJjnyqXhMBkoATMssz5S6kj86kmDyMOdI2pFNKq67l7pyrseLNzCZqUsfA"
+        }
+    ],
     "productos": [
         {
             "id": 1,
@@ -97,17 +108,17 @@
         {
             "cooperativa_id": 1,
             "producto_id": 1,
-            "cantidad": 22
+            "cantidad": 24
         },
         {
             "cooperativa_id": 1,
             "producto_id": 2,
-            "cantidad": 17
+            "cantidad": 18
         },
         {
             "cooperativa_id": 2,
             "producto_id": 3,
-            "cantidad": 11
+            "cantidad": 12
         },
         {
             "cooperativa_id": 2,
@@ -118,85 +129,6 @@
             "cooperativa_id": 3,
             "producto_id": 5,
             "cantidad": 7
-        }
-    ],
-    "ventas": [
-        {
-            "id": 1,
-            "cooperativa_id": 1,
-            "cliente_id": 1,
-            "vendedor_id": null,
-            "estado": "confirmada",
-            "fecha": "2026-12-04T10:00:00Z"
-        },
-        {
-            "id": 2,
-            "cooperativa_id": 2,
-            "cliente_id": 1,
-            "vendedor_id": null,
-            "estado": "confirmada",
-            "fecha": "2026-12-04T10:30:00Z"
-        }
-    ],
-    "detalle_venta": [
-        {
-            "id": 1,
-            "cooperativa_id": 1,
-            "venta_id": 1,
-            "producto_id": 1,
-            "cantidad": 2,
-            "precio_unitario": 4200.00,
-            "descuento": 0.05,
-            "subtotal": 7980.00
-        },
-        {
-            "id": 2,
-            "cooperativa_id": 1,
-            "venta_id": 1,
-            "producto_id": 2,
-            "cantidad": 1,
-            "precio_unitario": 1800.00,
-            "descuento": 0,
-            "subtotal": 1800.00
-        },
-        {
-            "id": 3,
-            "cooperativa_id": 2,
-            "venta_id": 2,
-            "producto_id": 3,
-            "cantidad": 1,
-            "precio_unitario": 6500.00,
-            "descuento": 0,
-            "subtotal": 6500.00
-        }
-    ],
-    "movimientos_stock": [
-        {
-            "id": 1,
-            "cooperativa_id": 1,
-            "producto_id": 1,
-            "venta_id": 1,
-            "tipo": "venta",
-            "variacion": -2,
-            "creado_en": "2026-12-04T10:00:00Z"
-        },
-        {
-            "id": 2,
-            "cooperativa_id": 1,
-            "producto_id": 2,
-            "venta_id": 1,
-            "tipo": "venta",
-            "variacion": -1,
-            "creado_en": "2026-12-04T10:00:00Z"
-        },
-        {
-            "id": 3,
-            "cooperativa_id": 2,
-            "producto_id": 3,
-            "venta_id": 2,
-            "tipo": "venta",
-            "variacion": -1,
-            "creado_en": "2026-12-04T10:30:00Z"
         }
     ]
 }
