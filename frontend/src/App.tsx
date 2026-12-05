@@ -21,6 +21,8 @@ import { pedidosApi } from "./features/pedidos/pedidosApi"
 import { PedidosCooperativa } from "./features/pedidos/PedidosCooperativa"
 import { Productos } from "./features/productos/Productos"
 import { productosApi } from "./features/productos/productosApi"
+import { VentasDashboard } from "./features/ventas/VentasDashboard"
+import { ventasApi } from "./features/ventas/ventasApi"
 
 export const App = () => {
   const dispatch = useAppDispatch()
@@ -33,7 +35,7 @@ export const App = () => {
   const [cerrarSesionApi, estadoCierre] = useCerrarSesionMutation()
   const [error, setError] = useState<string | null>(null)
   const [seccionCooperativa, setSeccionCooperativa] = useState<
-    "productos" | "pedidos"
+    "resumen" | "productos" | "pedidos"
   >("productos")
   const restauracionIniciada = useRef(false)
 
@@ -91,6 +93,7 @@ export const App = () => {
       dispatch(autenticacionApi.util.resetApiState())
       dispatch(pedidosApi.util.resetApiState())
       dispatch(productosApi.util.resetApiState())
+      dispatch(ventasApi.util.resetApiState())
       dispatch(vaciarCarrito())
       dispatch(sesionCerrada())
       setSeccionCooperativa("productos")
@@ -172,6 +175,18 @@ export const App = () => {
                   aria-label="Secciones de la cooperativa"
                   className="panel-secciones"
                 >
+                  {usuario.membresiaActiva.rol === "admin" && (
+                    <button
+                      aria-current={
+                        seccionCooperativa === "resumen" ? "page" : undefined
+                      }
+                      className="panel-seccion-enlace"
+                      onClick={() => setSeccionCooperativa("resumen")}
+                      type="button"
+                    >
+                      Resumen
+                    </button>
+                  )}
                   <button
                     aria-current={
                       seccionCooperativa === "productos" ? "page" : undefined
@@ -193,10 +208,13 @@ export const App = () => {
                     Pedidos
                   </button>
                 </nav>
-                {seccionCooperativa === "productos" ? (
-                  <Productos rol={usuario.membresiaActiva.rol} />
-                ) : (
+                {seccionCooperativa === "resumen" &&
+                usuario.membresiaActiva.rol === "admin" ? (
+                  <VentasDashboard />
+                ) : seccionCooperativa === "pedidos" ? (
                   <PedidosCooperativa />
+                ) : (
+                  <Productos rol={usuario.membresiaActiva.rol} />
                 )}
               </>
             ) : (

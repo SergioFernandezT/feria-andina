@@ -6,6 +6,7 @@ import { autenticacionSlice } from "../features/autenticacion/autenticacionSlice
 import { carritoSlice } from "../features/pedidos/carritoSlice"
 import { pedidosApi } from "../features/pedidos/pedidosApi"
 import { productosApi } from "../features/productos/productosApi"
+import { ventasApi } from "../features/ventas/ventasApi"
 
 // `combineSlices` automatically combines the reducers using
 // their `reducerPath`s, therefore we no longer need to call `combineReducers`.
@@ -15,6 +16,7 @@ const rootReducer = combineSlices(
   carritoSlice,
   pedidosApi,
   productosApi,
+  ventasApi,
 )
 // Infer the `RootState` type from the root reducer
 export type RootState = ReturnType<typeof rootReducer>
@@ -31,6 +33,7 @@ export const makeStore = (preloadedState?: Partial<RootState>) => {
         autenticacionApi.middleware,
         pedidosApi.middleware,
         productosApi.middleware,
+        ventasApi.middleware,
       ),
     preloadedState,
   })

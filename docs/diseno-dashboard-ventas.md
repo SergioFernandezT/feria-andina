@@ -119,14 +119,13 @@ Para disponer de datos:
 
 No usar `pedidos` como sustituto silencioso. Tampoco considerar que el esquema SQL por sí solo implica que existan ventas registradas.
 
-## Integración frontend pendiente
+## Integración frontend
 
-- Crear `frontend/src/features/ventas/ventasApi.ts` con un query RTK Query tipado para el endpoint, adjuntando el access token como las APIs existentes.
-- Crear `frontend/src/features/ventas/VentasDashboard.tsx` y `VentasDashboard.css` para filtros, indicadores, visualizaciones y tabla.
-- Integrar **Resumen** en `frontend/src/App.tsx` solo para admins; los vendedores mantienen las secciones actuales.
-- Registrar `ventasApi` en `frontend/src/app/store.ts`.
-- Conservar errores visibles y no reemplazar respuestas fallidas por series vacías. La respuesta vacía `200` se muestra como estado “Sin ventas en este período”.
-- No agregar dependencias de visualización en esta etapa; usar elementos accesibles HTML/CSS/SVG y una tabla como alternativa textual.
+La sección **Resumen** está disponible en `frontend/src/App.tsx` solo para admins. La vista usa `frontend/src/features/ventas/ventasApi.ts` para consultar el endpoint, con el token de acceso y filtros tipados. El reducer y middleware de RTK Query están registrados en `frontend/src/app/store.ts`, y su caché se limpia al cerrar sesión.
+
+`frontend/src/features/ventas/VentasDashboard.tsx` implementa filtros de fechas, selección de producto y criterio del ranking, cuatro indicadores, evolución mensual, ranking y tablas accesibles. El período inicial son los últimos 12 meses completos. Los períodos inválidos o mayores a 60 meses no se envían al servidor.
+
+Los errores de API se muestran con opción de reintento y no se presentan como datos vacíos. La respuesta válida sin ventas se explica como “Sin ventas confirmadas en este período”. La tendencia se representa con HTML/CSS y una tabla con los valores exactos; no se agregaron dependencias de gráficos.
 
 ## Pruebas y criterios de aceptación
 

@@ -15,6 +15,14 @@ const usuario = {
   },
 }
 
+const usuarioAdmin = {
+  ...usuario,
+  membresiaActiva: {
+    ...usuario.membresiaActiva,
+    rol: "admin" as const,
+  },
+}
+
 const sesion = {
   accessToken: "token-de-prueba",
   tokenType: "Bearer",
@@ -136,6 +144,23 @@ describe("login de Feria Andina", () => {
       await screen.findByRole("heading", { name: "Hola, Usuario Demo" }),
     ).toBeInTheDocument()
     expect(screen.getByText(usuario.email)).toBeInTheDocument()
+    expect(screen.queryByRole("button", { name: "Resumen" })).toBeNull()
+  })
+
+  it("muestra la sección Resumen solo a administradores", async () => {
+    renderWithProviders(<App />, {
+      preloadedState: {
+        autenticacion: {
+          accessToken: "token-admin",
+          usuario: usuarioAdmin,
+          inicializando: false,
+        },
+      },
+    })
+
+    expect(
+      await screen.findByRole("button", { name: "Resumen" }),
+    ).toBeInTheDocument()
   })
 
   it("restaura una sesión con refresh y confirma el perfil", async () => {
@@ -189,6 +214,7 @@ describe("login de Feria Andina", () => {
     ).toBeInTheDocument()
     expect(store.getState().productosApi.queries).toEqual({})
     expect(store.getState().pedidosApi.queries).toEqual({})
+    expect(store.getState().ventasApi.queries).toEqual({})
     expect(store.getState().carrito.items).toEqual([])
   })
 })

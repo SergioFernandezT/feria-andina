@@ -1,0 +1,374 @@
+.ventas-dashboard {
+  display: grid;
+  min-width: 0;
+  gap: 20px;
+}
+
+.ventas-encabezado h2 {
+  margin: 0;
+  color: #1d4235;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: clamp(1.7rem, 3vw, 2.1rem);
+  font-weight: 500;
+  letter-spacing: -0.04em;
+}
+
+.ventas-etiqueta {
+  margin: 0 0 7px;
+  color: #a34f35;
+  font-size: 0.68rem;
+  font-weight: 750;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.ventas-descripcion {
+  margin: 7px 0 0;
+  color: #69756d;
+  font-size: 0.88rem;
+  line-height: 1.5;
+}
+
+.ventas-filtros {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: end;
+  gap: 12px;
+  padding: 16px;
+  border: 1px solid #e1e6de;
+  border-radius: 14px;
+  background: #f8f8f3;
+}
+
+.ventas-filtros label,
+.ventas-selector-metrica {
+  display: grid;
+  min-width: 0;
+  gap: 7px;
+  color: #344a3d;
+  font-size: 0.76rem;
+  font-weight: 700;
+}
+
+.ventas-filtros input,
+.ventas-filtros select,
+.ventas-selector-metrica select {
+  width: 100%;
+  min-height: 42px;
+  padding: 8px 10px;
+  border: 1px solid #d5ddd3;
+  border-radius: 9px;
+  background: #fff;
+  color: #263d32;
+  font: inherit;
+  font-size: 0.84rem;
+}
+
+.ventas-filtros input:focus,
+.ventas-filtros select:focus,
+.ventas-selector-metrica select:focus {
+  border-color: #34745b;
+  outline: 3px solid rgba(52, 116, 91, 0.15);
+}
+
+.ventas-filtros select:disabled {
+  color: #818a80;
+  cursor: wait;
+}
+
+.ventas-mensaje {
+  margin: 0;
+  padding: 11px 13px;
+  border-radius: 9px;
+  font-size: 0.82rem;
+  line-height: 1.45;
+}
+
+.ventas-mensaje-error {
+  border: 1px solid #ebc8ba;
+  background: #fbf0eb;
+  color: #873e2c;
+}
+
+.ventas-cargando {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 20px 0;
+  color: #526358;
+  font-size: 0.88rem;
+}
+
+.ventas-actualizando {
+  color: #69756d;
+  font-size: 0.78rem;
+}
+
+.ventas-estado,
+.ventas-sin-datos {
+  padding: 20px;
+  border: 1px solid #e1e6de;
+  border-radius: 14px;
+  background: #fff;
+}
+
+.ventas-estado h3,
+.ventas-sin-datos h3 {
+  margin: 0;
+  color: #1d4235;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 1.2rem;
+  font-weight: 500;
+}
+
+.ventas-estado p,
+.ventas-sin-datos p {
+  margin: 7px 0 0;
+  color: #69756d;
+  font-size: 0.84rem;
+  line-height: 1.55;
+}
+
+.ventas-boton,
+.ventas-boton-seleccionar {
+  min-height: 38px;
+  padding: 8px 12px;
+  border: 1px solid #1f5a43;
+  border-radius: 8px;
+  background: #1f5a43;
+  color: #fffdf8;
+  font: inherit;
+  font-size: 0.78rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.ventas-boton {
+  margin-top: 14px;
+}
+
+.ventas-boton:focus-visible,
+.ventas-boton-seleccionar:focus-visible {
+  outline: 3px solid #c97854;
+  outline-offset: 2px;
+}
+
+.ventas-boton:disabled {
+  opacity: 0.65;
+  cursor: wait;
+}
+
+.ventas-indicadores {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.ventas-indicador {
+  min-width: 0;
+  padding: 16px;
+  border: 1px solid #e1e6de;
+  border-radius: 13px;
+  background: #fff;
+}
+
+.ventas-indicador h3 {
+  margin: 0;
+  color: #69756d;
+  font-size: 0.71rem;
+  font-weight: 700;
+}
+
+.ventas-indicador p {
+  margin: 9px 0 0;
+  overflow-wrap: anywhere;
+  color: #1d4235;
+  font-size: clamp(1.05rem, 2.4vw, 1.4rem);
+  font-weight: 750;
+  font-variant-numeric: tabular-nums;
+}
+
+.ventas-panel {
+  display: grid;
+  min-width: 0;
+  gap: 15px;
+  padding: 18px;
+  border: 1px solid #e1e6de;
+  border-radius: 14px;
+  background: #fff;
+}
+
+.ventas-panel-encabezado {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: 14px;
+}
+
+.ventas-panel-encabezado h3 {
+  margin: 0;
+  color: #1d4235;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 1.32rem;
+  font-weight: 500;
+}
+
+.ventas-selector-metrica {
+  width: min(100%, 190px);
+}
+
+.ventas-grafico {
+  display: grid;
+  gap: 11px;
+}
+
+.ventas-grafico-fila {
+  display: grid;
+  grid-template-columns: minmax(64px, 85px) minmax(36px, 1fr) minmax(80px, 135px);
+  align-items: center;
+  gap: 10px;
+  color: #526358;
+  font-size: 0.75rem;
+}
+
+.ventas-grafico-fila > span:first-child {
+  text-transform: capitalize;
+}
+
+.ventas-grafico-fila strong {
+  overflow: hidden;
+  color: #294536;
+  font-size: 0.74rem;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ventas-grafico-pista {
+  display: block;
+  height: 12px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: #eef1ea;
+}
+
+.ventas-grafico-barra {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, #34745b, #86a987);
+}
+
+.ventas-nota {
+  margin: 0;
+  color: #69756d;
+  font-size: 0.82rem;
+  line-height: 1.5;
+}
+
+.ventas-tabla-contenedor {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.ventas-tabla {
+  width: 100%;
+  border-collapse: collapse;
+  color: #344a3d;
+  font-size: 0.78rem;
+  text-align: left;
+}
+
+.ventas-tabla caption {
+  padding: 0 0 8px;
+  color: #69756d;
+  font-size: 0.75rem;
+  text-align: left;
+}
+
+.ventas-tabla th,
+.ventas-tabla td {
+  padding: 10px 9px;
+  border-bottom: 1px solid #edf0ea;
+  vertical-align: middle;
+}
+
+.ventas-tabla thead th {
+  color: #69756d;
+  font-size: 0.68rem;
+  font-weight: 750;
+  white-space: nowrap;
+}
+
+.ventas-tabla tbody th {
+  color: #294536;
+  font-weight: 700;
+}
+
+.ventas-tabla td {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.ventas-tabla-productos {
+  min-width: 590px;
+}
+
+.ventas-boton-seleccionar {
+  min-height: 32px;
+  padding: 6px 9px;
+  font-size: 0.7rem;
+}
+
+.ventas-boton-seleccionar[aria-pressed="true"] {
+  border-color: #d7e4d7;
+  background: #e8eee6;
+  color: #1f5a43;
+}
+
+.ventas-solo-lectores {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+@media (max-width: 720px) {
+  .ventas-indicadores {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 480px) {
+  .ventas-filtros {
+    grid-template-columns: 1fr;
+  }
+
+  .ventas-panel {
+    padding: 14px;
+  }
+
+  .ventas-panel-encabezado {
+    align-items: flex-start;
+  }
+
+  .ventas-selector-metrica {
+    width: 135px;
+  }
+
+  .ventas-grafico-fila {
+    grid-template-columns: minmax(54px, 65px) minmax(24px, 1fr) minmax(70px, 92px);
+    gap: 7px;
+    font-size: 0.68rem;
+  }
+
+  .ventas-grafico-fila strong {
+    font-size: 0.67rem;
+  }
+}
