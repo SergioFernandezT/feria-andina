@@ -22,6 +22,6 @@ Se propone un dashboard de análisis de ventas para usuarios con membresía acti
 
 El diseño contempla indicadores de ingresos, cantidad de ventas, unidades y ticket promedio; una tendencia mensual y un ranking por producto. Permitirá consultar un rango de fechas y seleccionar un producto para ver su tendencia. El detalle de la propuesta para el backend y frontend está en [diseno-dashboard-ventas.md](./diseno-dashboard-ventas.md).
 
-El esquema PostgreSQL define `ventas` y `detalle_venta`, pero todavía no existe un repositorio, flujo de escritura ni endpoint de estadísticas de ventas integrado en la aplicación. La funcionalidad requiere una API protegida para admins y la integración del dashboard en el frontend. Hasta que haya ventas confirmadas disponibles, la pantalla debe contemplar un estado vacío; no debe inferir ventas a partir de pedidos.
+El endpoint backend de estadísticas está documentado en [api-ventas.md](./api-ventas.md) y consulta `ventas` y `detalle_venta` con aislamiento por cooperativa y acceso exclusivo de admins. Todavía no existe un flujo de escritura que registre ventas confirmadas desde la aplicación; por eso, la API puede devolver datos vacíos hasta que haya ventas en PostgreSQL. La integración del dashboard en el frontend queda pendiente. No se deben inferir ventas a partir de pedidos.
 
 El DER del modelo de negocio está en [diagrama-der.md](./diagrama-der.md).

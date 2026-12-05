@@ -2,6 +2,7 @@ import type { RepositorioPedidos } from '../pedidos/repositorio';
 import { crearRepositorioPedidos } from '../pedidos/repositorio';
 import type { RepositorioProductos } from '../productos/repositorio';
 import { crearRepositorioProductos } from '../productos/repositorio';
+import { crearRepositorioVentas } from '../ventas/repositorio';
 import { crearRepositorioAutenticacionMemoria } from '../autenticacion/repositorioMemoria';
 import type { DatosAplicacion } from './modelos';
 import { crearRepositorioDatos } from './repositorioDatos';
@@ -18,5 +19,6 @@ export function crearRepositoriosMemoria(
         autenticacion: crearRepositorioAutenticacionMemoria(datos),
         productos: crearRepositorioProductos(repositorioDatos),
         pedidos: crearRepositorioPedidos(repositorioDatos),
+        ventas: crearRepositorioVentas(repositorioDatos),
     };
 }

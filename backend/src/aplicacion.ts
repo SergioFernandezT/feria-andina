@@ -9,6 +9,7 @@ import {
     crearRouterPedidosCooperativa,
 } from './pedidos/rutas';
 import { crearRouterProductos } from './productos/rutas';
+import { crearRouterEstadisticasVentas } from './ventas/rutas';
 
 export function crearAplicacion(
     secretoJwt: string,
@@ -55,6 +56,13 @@ export function crearAplicacion(
         '/api/productos',
         crearRouterProductos(
             repositorios.productos,
+            crearMiddlewareCooperativa(repositorios.autenticacion, secretoJwt),
+        ),
+    );
+    aplicacion.use(
+        '/api/cooperativa/estadisticas/ventas',
+        crearRouterEstadisticasVentas(
+            repositorios.ventas,
             crearMiddlewareCooperativa(repositorios.autenticacion, secretoJwt),
         ),
     );

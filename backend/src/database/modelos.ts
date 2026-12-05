@@ -42,6 +42,28 @@ export interface ProductoDato {
     creado_en: string;
 }
 
+export type EstadoVenta = 'borrador' | 'confirmada' | 'anulada';
+
+export interface VentaDato {
+    id: number;
+    cooperativa_id: number;
+    vendedor_id: number;
+    cliente_id: number | null;
+    estado: EstadoVenta;
+    fecha: string;
+}
+
+export interface DetalleVentaDato {
+    id: number;
+    cooperativa_id: number;
+    venta_id: number;
+    producto_id: number;
+    cantidad: number;
+    precio_unitario: number;
+    descuento: number;
+    subtotal: number;
+}
+
 export interface ExistenciaDato {
     cooperativa_id: number;
     producto_id: number;
@@ -96,6 +118,8 @@ export interface DatosAplicacion {
     credenciales_usuario: CredencialDato[];
     clientes: ClienteDato[];
     productos: ProductoDato[];
+    ventas?: VentaDato[];
+    detalle_venta?: DetalleVentaDato[];
     existencias: ExistenciaDato[];
     pedidos: PedidoDato[];
     detalle_pedido: DetallePedidoDato[];

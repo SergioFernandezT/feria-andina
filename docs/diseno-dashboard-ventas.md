@@ -2,7 +2,7 @@
 
 ## Estado y alcance
 
-Esta es una propuesta para un dashboard de análisis de ventas accesible solo a usuarios con membresía activa de rol `admin`. No implementa endpoints, consultas ni pantallas.
+Esta propuesta define un dashboard de análisis de ventas accesible solo a usuarios con membresía activa de rol `admin`. El contrato backend está en [api-ventas.md](./api-ventas.md); la pantalla frontend aún queda pendiente.
 
 El dashboard usa exclusivamente ventas directas con estado `confirmada`. Excluye borradores y ventas anuladas. Los pedidos de compradores quedan fuera de estos totales, incluso cuando estén entregados, porque `ventas` y `pedidos` tienen ciclos de vida independientes. No se realizará una conversión implícita de pedidos a ventas.
 
@@ -17,10 +17,11 @@ El dashboard usa exclusivamente ventas directas con estado `confirmada`. Excluye
 ### Filtros
 
 - Rango de fechas, con los últimos 12 meses completos como selección inicial.
+- Limitar cada consulta a 60 meses calendario, incluyendo los meses de ambos extremos.
 - Selección opcional de producto. Al elegirlo, la serie mensual muestra el comportamiento de ese producto.
 - El período seleccionado afecta a los indicadores y al ranking.
 
-Las fechas que envía el cliente son días calendario `YYYY-MM-DD`; el backend debe aplicar límites consistentes en una zona horaria de negocio documentada y evitar omitir ventas del último día.
+Las fechas que envía el cliente son días calendario `YYYY-MM-DD`, interpretados en `America/Argentina/Buenos_Aires`; el backend aplica límites inclusivos al día final.
 
 ### Contenido
 
@@ -55,8 +56,9 @@ Query propuesta:
 - `desde`: fecha inicial `YYYY-MM-DD`, obligatoria.
 - `hasta`: fecha final `YYYY-MM-DD`, obligatoria e inclusiva.
 - `producto_id`: entero positivo opcional para solicitar el desglose mensual de un producto.
+- `orden_producto`: criterio opcional para ordenar el ranking (`ingresos` o `unidades`), por defecto `ingresos`.
 
-El endpoint debe requerir una membresía activa con rol `admin`. La cooperativa se obtiene del contexto autenticado; no aceptar `cooperativa_id` en query ni body. El vendedor debe recibir `403`.
+El endpoint requiere una membresía activa con rol `admin`. La cooperativa se obtiene del contexto autenticado; no acepta `cooperativa_id` en query ni body. El vendedor recibe `403`.
 
 Respuesta propuesta:
 
@@ -108,16 +110,16 @@ Errores propuestos: `400` para fechas, período o producto inválidos; `401` par
 
 ### Brecha de datos actual
 
-`backend/src/database/init.sql` define `ventas` y `detalle_venta`, pero el modelo de almacenamiento de la aplicación, `RepositoriosAplicacion` y las rutas de `crearAplicacion` no incluyen un repositorio de ventas ni endpoints para crear o consultar ventas. Por eso, agregar únicamente una consulta de estadísticas podría producir siempre un dashboard vacío.
+`backend/src/database/init.sql` define `ventas` y `detalle_venta`. El endpoint de estadísticas ya consulta estas tablas, pero todavía no existe un flujo de escritura que registre ventas confirmadas desde la aplicación. Por eso, el endpoint puede devolver estadísticas vacías hasta que haya ventas en PostgreSQL.
 
-Antes o como parte de esta funcionalidad hay que confirmar cómo se poblará `ventas`:
+Para disponer de datos:
 
 1. Si existe un proceso externo que registra ventas confirmadas, documentar su contrato y asegurar que usa estas tablas.
 2. Si la aplicación debe registrar las ventas, diseñar e implementar ese flujo como alcance separado o dependiente antes de considerar útil el dashboard.
 
 No usar `pedidos` como sustituto silencioso. Tampoco considerar que el esquema SQL por sí solo implica que existan ventas registradas.
 
-## Integración frontend propuesta
+## Integración frontend pendiente
 
 - Crear `frontend/src/features/ventas/ventasApi.ts` con un query RTK Query tipado para el endpoint, adjuntando el access token como las APIs existentes.
 - Crear `frontend/src/features/ventas/VentasDashboard.tsx` y `VentasDashboard.css` para filtros, indicadores, visualizaciones y tabla.
