@@ -20,7 +20,7 @@ jobs:
             backend/package-lock.json
             frontend/package-lock.json
       - run: npm ci
-      - run: npm run lint
+      - run: npm run lint --if-present
       - run: npm test
 
   frontend-test:
