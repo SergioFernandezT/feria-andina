@@ -14,6 +14,14 @@ El pedido es independiente de `ventas`: el comprador confirma el pedido en estad
 
 El modelo relacional define `pedidos` y `detalle_pedido`, con cooperativa, cliente, estado, producto, nombre del producto capturado, cantidad y precio unitario confirmado. `movimientos_stock` puede referenciar detalles de venta o de pedido, registrando salida al confirmar y reposición al cancelar. El pedido permanece separado de `ventas`: una venta exige un `vendedor_id`, mientras que un pedido se origina en la cuenta del comprador.
 
-El contrato de endpoints está documentado en [api-pedidos.md](./api-pedidos.md). Las rutas backend usan PostgreSQL para autenticación, productos y pedidos; las operaciones de stock se ejecutan en transacciones. La configuración de conexión y preparación manual del esquema se describe en [postgresql.md](./postgresql.md). El diseño de las vistas frontend de compra y gestión está en [diseno-front-pedidos.md](./diseno-front-pedidos.md); su implementación queda pendiente. Pagos, envíos, pedidos con productos de varias cooperativas y carritos persistentes quedan fuera de esta funcionalidad.
+El contrato de endpoints está documentado en [api-pedidos.md](./api-pedidos.md). Las rutas backend usan PostgreSQL para autenticación, productos y pedidos; las operaciones de stock se ejecutan en transacciones. La configuración de conexión y preparación manual del esquema se describe en [postgresql.md](./postgresql.md). El diseño de las vistas frontend de compra y gestión está en [diseno-front-pedidos.md](./diseno-front-pedidos.md), y su implementación está en `frontend/`. Pagos, envíos, pedidos con productos de varias cooperativas y carritos persistentes quedan fuera de esta funcionalidad.
+
+## Dashboard de ventas
+
+Se propone un dashboard de análisis de ventas para usuarios con membresía activa de rol `admin`. El dashboard contará ventas confirmadas de la cooperativa autenticada; excluirá ventas en borrador o anuladas y no sumará pedidos entregados, porque `ventas` y `pedidos` son entidades independientes. Los ingresos se calcularán con `detalle_venta.subtotal`, que ya incorpora los descuentos, y se agruparán por mes usando `ventas.fecha`.
+
+El diseño contempla indicadores de ingresos, cantidad de ventas, unidades y ticket promedio; una tendencia mensual y un ranking por producto. Permitirá consultar un rango de fechas y seleccionar un producto para ver su tendencia. El detalle de la propuesta para el backend y frontend está en [diseno-dashboard-ventas.md](./diseno-dashboard-ventas.md).
+
+El esquema PostgreSQL define `ventas` y `detalle_venta`, pero todavía no existe un repositorio, flujo de escritura ni endpoint de estadísticas de ventas integrado en la aplicación. La funcionalidad requiere una API protegida para admins y la integración del dashboard en el frontend. Hasta que haya ventas confirmadas disponibles, la pantalla debe contemplar un estado vacío; no debe inferir ventas a partir de pedidos.
 
 El DER del modelo de negocio está en [diagrama-der.md](./diagrama-der.md).
