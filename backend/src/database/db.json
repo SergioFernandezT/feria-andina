@@ -44,12 +44,39 @@
             "email": "demo@feria-andina.test",
             "activo": true,
             "creado_en": "2026-12-04T23:00:00Z"
+        },
+        {
+            "id": 5,
+            "nombre": "Comprador Demo",
+            "email": "comprador@feria-andina.test",
+            "activo": true,
+            "creado_en": "2026-12-05T02:38:00Z"
+        }
+    ],
+    "cooperativa_usuarios": [
+        {
+            "cooperativa_id": 2,
+            "usuario_id": 4,
+            "rol": "vendedor",
+            "activo": true
         }
     ],
     "credenciales_usuario": [
         {
             "usuario_id": 4,
             "hash_contrasena": "scrypt$b1-sF7tbrAWm-8LCHLo0Rw$r10Q3cfV6PT-C90-7htYLhiyxYSPDJjnyqXhMBkoATMssz5S6kj86kmDyMOdI2pFNKq67l7pyrseLNzCZqUsfA"
+        },
+        {
+            "usuario_id": 5,
+            "hash_contrasena": "scrypt$lVcKhapkjDXPwGf45p4zOg$5Gagc0K8anZQwZnFmN6L7BvJBACC_UMqZf0iGSpUbPj3vbxvx2FZsA8Va9R96MeTPuY2L2GHQ-FJNxm4OtbrBg"
+        }
+    ],
+    "clientes": [
+        {
+            "id": 1,
+            "usuario_id": 5,
+            "telefono": null,
+            "creado_en": "2026-12-05T02:38:00Z"
         }
     ],
     "productos": [

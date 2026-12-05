@@ -12,6 +12,13 @@ CREATE TABLE usuarios (
     creado_en   timestamptz NOT NULL DEFAULT now()
 );
 
+CREATE TABLE clientes (
+    id          bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    usuario_id  bigint NOT NULL UNIQUE REFERENCES usuarios(id),
+    telefono    text,
+    creado_en   timestamptz NOT NULL DEFAULT now()
+);
+
 CREATE TABLE credenciales_usuario (
     usuario_id       bigint PRIMARY KEY REFERENCES usuarios(id),
     hash_contrasena  text NOT NULL,
@@ -34,6 +41,10 @@ CREATE TABLE cooperativa_usuarios (
     activo         boolean NOT NULL DEFAULT true,
     PRIMARY KEY (cooperativa_id, usuario_id)
 );
+
+CREATE INDEX cooperativa_usuarios_usuario_activo_idx
+    ON cooperativa_usuarios (usuario_id)
+    WHERE activo;
 
 CREATE TABLE productos (
     id              bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
@@ -61,6 +72,7 @@ CREATE TABLE ventas (
     id              bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
     cooperativa_id  bigint NOT NULL,
     vendedor_id     bigint NOT NULL,
+    cliente_id      bigint REFERENCES clientes(id),
     estado          text NOT NULL DEFAULT 'confirmada'
                     CHECK (estado IN ('borrador', 'confirmada', 'anulada')),
     fecha           timestamptz NOT NULL DEFAULT now(),
@@ -110,6 +122,10 @@ CREATE TABLE movimientos_stock (
 
 CREATE INDEX ventas_cooperativa_fecha_idx
     ON ventas(cooperativa_id, fecha DESC);
+
+CREATE INDEX ventas_cliente_fecha_idx
+    ON ventas(cliente_id, fecha DESC)
+    WHERE cliente_id IS NOT NULL;
 
 CREATE INDEX movimientos_stock_producto_fecha_idx
     ON movimientos_stock(cooperativa_id, producto_id, creado_en DESC);

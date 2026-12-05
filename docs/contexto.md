@@ -1,3 +1,3 @@
 # Feria Andina
 
-Feria Andina es una aplicación para que cooperativas gestionen productos, stock y ventas. La pila prevista es React, TypeScript y Redux Toolkit en el frontend, y Node, Express y PostgreSQL en el backend. El diseño contempla aislar los datos por cooperativa.
+Feria Andina es una aplicación para que cooperativas gestionen productos, stock y ventas. La pila prevista es React, TypeScript y Redux Toolkit en el frontend, y Node, Express y PostgreSQL en el backend. El diseño contempla aislar los datos por cooperativa. Los usuarios internos se vinculan a cooperativas mediante membresías con rol de admin o vendedor. Los compradores tienen una cuenta de usuario y un perfil de cliente independiente; una venta puede vincularse opcionalmente con ese perfil.
