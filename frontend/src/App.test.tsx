@@ -1,154 +1,157 @@
-import { act, screen } from "@testing-library/react"
+import { screen, waitFor } from "@testing-library/react"
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 import { App } from "./App"
 import { renderWithProviders } from "./utils/test-utils"
 
-test("App should have correct initial render", () => {
-  renderWithProviders(<App />)
+const usuario = {
+  id: 4,
+  nombre: "Usuario Demo",
+  email: "demo@feria-andina.test",
+}
 
-  const countLabel = screen.getByLabelText<HTMLLabelElement>("Count")
+const sesion = {
+  accessToken: "token-de-prueba",
+  tokenType: "Bearer",
+  expiresIn: 900,
+  usuario,
+}
 
-  const incrementValueInput = screen.getByLabelText<HTMLInputElement>(
-    "Set increment amount",
+let refreshValido: boolean
+let credencialesValidas: boolean
+
+function crearRespuesta(status: number, cuerpo: unknown): Response {
+  return new Response(status === 204 ? null : JSON.stringify(cuerpo), {
+    status,
+    headers: status === 204 ? undefined : { "content-type": "application/json" },
+  })
+}
+
+function obtenerUrl(request: RequestInfo | URL): string {
+  if (typeof request === "string") {
+    return request
+  }
+
+  if (request instanceof URL) {
+    return request.href
+  }
+
+  return request.url
+}
+
+beforeEach(() => {
+  refreshValido = false
+  credencialesValidas = true
+
+  vi.stubGlobal(
+    "fetch",
+    vi.fn(async (request: RequestInfo | URL) => {
+      const url = obtenerUrl(request)
+
+      if (url.endsWith("/refresh")) {
+        return refreshValido
+          ? crearRespuesta(200, sesion)
+          : crearRespuesta(401, { error: "Sesión inválida o vencida" })
+      }
+
+      if (url.endsWith("/login")) {
+        return credencialesValidas
+          ? crearRespuesta(200, sesion)
+          : crearRespuesta(401, { error: "Credenciales inválidas" })
+      }
+
+      if (url.endsWith("/me")) {
+        return crearRespuesta(200, usuario)
+      }
+
+      if (url.endsWith("/logout")) {
+        return crearRespuesta(204, null)
+      }
+
+      return crearRespuesta(404, { error: "Ruta no encontrada" })
+    }),
   )
-
-  // The app should be rendered correctly
-  expect(screen.getByText(/learn/i)).toBeInTheDocument()
-
-  // Initial state: count should be 0, incrementValue should be 2
-  expect(countLabel).toHaveTextContent("0")
-  expect(incrementValueInput).toHaveValue(2)
 })
 
-test("Increment value and Decrement value should work as expected", async () => {
-  const { user } = renderWithProviders(<App />)
-
-  const countLabel = screen.getByLabelText<HTMLLabelElement>("Count")
-
-  const incrementValueButton =
-    screen.getByLabelText<HTMLButtonElement>("Increment value")
-
-  const decrementValueButton =
-    screen.getByLabelText<HTMLButtonElement>("Decrement value")
-
-  // Click on "+" => Count should be 1
-  await user.click(incrementValueButton)
-  expect(countLabel).toHaveTextContent("1")
-
-  // Click on "-" => Count should be 0
-  await user.click(decrementValueButton)
-  expect(countLabel).toHaveTextContent("0")
+afterEach(() => {
+  vi.unstubAllGlobals()
 })
 
-test("Add Amount should work as expected", async () => {
-  const { user } = renderWithProviders(<App />)
+describe("login de Feria Andina", () => {
+  it("muestra campos requeridos y permite mostrar u ocultar la contraseña", async () => {
+    const { user } = renderWithProviders(<App />)
 
-  const countLabel = screen.getByLabelText<HTMLLabelElement>("Count")
+    expect(await screen.findByRole("heading", { name: "Qué bueno verte" }))
+      .toBeInTheDocument()
 
-  const incrementValueInput = screen.getByLabelText<HTMLInputElement>(
-    "Set increment amount",
-  )
+    const email = screen.getByLabelText("Correo electrónico")
+    const contrasena = screen.getByLabelText("Contraseña")
 
-  const addAmountButton = screen.getByText<HTMLButtonElement>("Add Amount")
+    expect(email).toBeRequired()
+    expect(contrasena).toBeRequired()
+    expect(contrasena).toHaveAttribute("type", "password")
 
-  // "Add Amount" button is clicked => Count should be 2
-  await user.click(addAmountButton)
-  expect(countLabel).toHaveTextContent("2")
-
-  // incrementValue is 2, click on "Add Amount" => Count should be 4
-  await user.clear(incrementValueInput)
-  await user.type(incrementValueInput, "2")
-  await user.click(addAmountButton)
-  expect(countLabel).toHaveTextContent("4")
-
-  // [Negative number] incrementValue is -1, click on "Add Amount" => Count should be 3
-  await user.clear(incrementValueInput)
-  await user.type(incrementValueInput, "-1")
-  await user.click(addAmountButton)
-  expect(countLabel).toHaveTextContent("3")
-})
-
-it("Add Async should work as expected", async () => {
-  vi.useFakeTimers({ shouldAdvanceTime: true })
-
-  const { user } = renderWithProviders(<App />)
-
-  const addAsyncButton = screen.getByText<HTMLButtonElement>("Add Async")
-
-  const countLabel = screen.getByLabelText<HTMLLabelElement>("Count")
-
-  const incrementValueInput = screen.getByLabelText<HTMLInputElement>(
-    "Set increment amount",
-  )
-
-  await user.click(addAsyncButton)
-
-  await act(async () => {
-    await vi.advanceTimersByTimeAsync(500)
+    await user.click(screen.getByRole("button", { name: "Mostrar contraseña" }))
+    expect(contrasena).toHaveAttribute("type", "text")
   })
 
-  // "Add Async" button is clicked => Count should be 2
-  expect(countLabel).toHaveTextContent("2")
+  it("muestra el error de credenciales del backend", async () => {
+    credencialesValidas = false
+    const { user } = renderWithProviders(<App />)
 
-  await user.clear(incrementValueInput)
-  await user.type(incrementValueInput, "2")
+    await user.type(
+      await screen.findByLabelText("Correo electrónico"),
+      usuario.email,
+    )
+    await user.type(screen.getByLabelText("Contraseña"), "incorrecta")
+    await user.click(screen.getByRole("button", { name: "Ingresar" }))
 
-  await user.click(addAsyncButton)
-  await act(async () => {
-    await vi.advanceTimersByTimeAsync(500)
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      "Credenciales inválidas",
+    )
   })
 
-  // incrementValue is 2, click on "Add Async" => Count should be 4
-  expect(countLabel).toHaveTextContent("4")
+  it("inicia sesión y muestra el perfil", async () => {
+    const { user } = renderWithProviders(<App />)
 
-  await user.clear(incrementValueInput)
-  await user.type(incrementValueInput, "-1")
-  await user.click(addAsyncButton)
+    await user.type(
+      await screen.findByLabelText("Correo electrónico"),
+      usuario.email,
+    )
+    await user.type(screen.getByLabelText("Contraseña"), "AndinaDemo-2026!")
+    await user.click(screen.getByRole("button", { name: "Ingresar" }))
 
-  await act(async () => {
-    await vi.advanceTimersByTimeAsync(500)
+    expect(
+      await screen.findByRole("heading", { name: "Hola, Usuario Demo" }),
+    ).toBeInTheDocument()
+    expect(screen.getByText(usuario.email)).toBeInTheDocument()
   })
 
-  // [Negative number] incrementValue is -1, click on "Add Async" => Count should be 3
-  expect(countLabel).toHaveTextContent("3")
+  it("restaura una sesión con refresh y confirma el perfil", async () => {
+    refreshValido = true
+    renderWithProviders(<App />)
 
-  vi.useRealTimers()
-})
+    expect(
+      await screen.findByRole("heading", { name: "Hola, Usuario Demo" }),
+    ).toBeInTheDocument()
+    await waitFor(() => {
+      expect(vi.mocked(fetch)).toHaveBeenCalledTimes(2)
+    })
+  })
 
-test("Add If Odd should work as expected", async () => {
-  const { user } = renderWithProviders(<App />)
+  it("cierra sesión y vuelve al formulario", async () => {
+    const { user } = renderWithProviders(<App />)
 
-  const countLabel = screen.getByLabelText<HTMLLabelElement>("Count")
+    await user.type(
+      await screen.findByLabelText("Correo electrónico"),
+      usuario.email,
+    )
+    await user.type(screen.getByLabelText("Contraseña"), "AndinaDemo-2026!")
+    await user.click(screen.getByRole("button", { name: "Ingresar" }))
+    await screen.findByRole("heading", { name: "Hola, Usuario Demo" })
 
-  const addIfOddButton = screen.getByText<HTMLButtonElement>("Add If Odd")
+    await user.click(screen.getByRole("button", { name: "Cerrar sesión" }))
 
-  const incrementValueInput = screen.getByLabelText<HTMLInputElement>(
-    "Set increment amount",
-  )
-
-  const incrementValueButton =
-    screen.getByLabelText<HTMLButtonElement>("Increment value")
-
-  // "Add If Odd" button is clicked => Count should stay 0
-  await user.click(addIfOddButton)
-  expect(countLabel).toHaveTextContent("0")
-
-  // Click on "+" => Count should be updated to 1
-  await user.click(incrementValueButton)
-  expect(countLabel).toHaveTextContent("1")
-
-  // "Add If Odd" button is clicked => Count should be updated to 3
-  await user.click(addIfOddButton)
-  expect(countLabel).toHaveTextContent("3")
-
-  // incrementValue is 1, click on "Add If Odd" => Count should be updated to 4
-  await user.clear(incrementValueInput)
-  await user.type(incrementValueInput, "1")
-  await user.click(addIfOddButton)
-  expect(countLabel).toHaveTextContent("4")
-
-  // click on "Add If Odd" => Count should stay 4
-  await user.clear(incrementValueInput)
-  await user.type(incrementValueInput, "-1")
-  await user.click(addIfOddButton)
-  expect(countLabel).toHaveTextContent("4")
+    expect(await screen.findByRole("heading", { name: "Qué bueno verte" }))
+      .toBeInTheDocument()
+  })
 })
