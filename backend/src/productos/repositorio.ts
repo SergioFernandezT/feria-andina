@@ -1,4 +1,5 @@
 import type { DatosAplicacion, ProductoDato } from '../database/modelos';
+import type { RepositorioDatos } from '../database/repositorioDatos';
 
 export interface Producto extends ProductoDato {
     stock: number;
@@ -24,23 +25,9 @@ export type ResultadoModificarProducto =
 
 export type RepositorioProductos = ReturnType<typeof crearRepositorioProductos>;
 
-type GuardarDatos = (datos: DatosAplicacion) => Promise<void>;
-
-export function crearRepositorioProductos(datos: DatosAplicacion, guardar: GuardarDatos) {
-    let estado = datos;
-    let colaMutaciones: Promise<void> = Promise.resolve();
-
-    function serializar<T>(mutacion: () => Promise<T>): Promise<T> {
-        const resultado = colaMutaciones.then(mutacion);
-        colaMutaciones = resultado.then(
-            () => undefined,
-            () => undefined,
-        );
-        return resultado;
-    }
-
-    function productoConStock(producto: ProductoDato): Producto {
-        const existencia = estado.existencias.find(
+export function crearRepositorioProductos(repositorioDatos: RepositorioDatos) {
+    function productoConStock(datos: DatosAplicacion, producto: ProductoDato): Producto {
+        const existencia = datos.existencias.find(
             (item) =>
                 item.producto_id === producto.id &&
                 item.cooperativa_id === producto.cooperativa_id,
@@ -49,10 +36,15 @@ export function crearRepositorioProductos(datos: DatosAplicacion, guardar: Guard
         return { ...producto, stock: existencia?.cantidad ?? 0 };
     }
 
-    function skuDuplicado(sku: string | null, cooperativaId: number, excluirId?: number): boolean {
+    function skuDuplicado(
+        datos: DatosAplicacion,
+        sku: string | null,
+        cooperativaId: number,
+        excluirId?: number,
+    ): boolean {
         return (
             sku !== null &&
-            estado.productos.some(
+            datos.productos.some(
                 (item) =>
                     item.cooperativa_id === cooperativaId &&
                     item.sku === sku &&
@@ -63,13 +55,14 @@ export function crearRepositorioProductos(datos: DatosAplicacion, guardar: Guard
 
     return {
         listar(cooperativaId: number, incluirInactivos = false): Producto[] {
-            return estado.productos
+            const datos = repositorioDatos.obtener();
+            return datos.productos
                 .filter(
                     (item) =>
                         item.cooperativa_id === cooperativaId &&
                         (incluirInactivos || item.activo),
                 )
-                .map(productoConStock);
+                .map((producto) => productoConStock(datos, producto));
         },
 
         obtenerPorId(
@@ -77,20 +70,21 @@ export function crearRepositorioProductos(datos: DatosAplicacion, guardar: Guard
             cooperativaId: number,
             incluirInactivos = false,
         ): Producto | undefined {
-            const producto = estado.productos.find(
+            const datos = repositorioDatos.obtener();
+            const producto = datos.productos.find(
                 (item) =>
                     item.id === productoId &&
                     item.cooperativa_id === cooperativaId &&
                     (incluirInactivos || item.activo),
             );
 
-            return producto ? productoConStock(producto) : undefined;
+            return producto ? productoConStock(datos, producto) : undefined;
         },
 
         crear(cooperativaId: number, nuevo: ProductoNuevo): Promise<ResultadoCrearProducto> {
-            return serializar(async () => {
-                if (skuDuplicado(nuevo.sku, cooperativaId)) {
-                    return { estado: 'sku_duplicado' };
+            return repositorioDatos.ejecutar<ResultadoCrearProducto>(async (estado) => {
+                if (skuDuplicado(estado, nuevo.sku, cooperativaId)) {
+                    return { resultado: { estado: 'sku_duplicado' } };
                 }
 
                 const id = Math.max(0, ...estado.productos.map((item) => item.id)) + 1;
@@ -114,10 +108,13 @@ export function crearRepositorioProductos(datos: DatosAplicacion, guardar: Guard
                     ],
                 };
 
-                await guardar(siguiente);
-                estado = siguiente;
-
-                return { estado: 'creado', producto: productoConStock(producto) };
+                return {
+                    resultado: {
+                        estado: 'creado',
+                        producto: productoConStock(siguiente, producto),
+                    },
+                    datosSiguientes: siguiente,
+                };
             });
         },
 
@@ -126,20 +123,20 @@ export function crearRepositorioProductos(datos: DatosAplicacion, guardar: Guard
             cooperativaId: number,
             cambios: CambiosProducto,
         ): Promise<ResultadoModificarProducto> {
-            return serializar(async () => {
+            return repositorioDatos.ejecutar<ResultadoModificarProducto>(async (estado) => {
                 const productoActual = estado.productos.find(
                     (item) =>
                         item.id === productoId && item.cooperativa_id === cooperativaId,
                 );
                 if (!productoActual) {
-                    return { estado: 'no_encontrado' };
+                    return { resultado: { estado: 'no_encontrado' } };
                 }
 
                 const sku = Object.prototype.hasOwnProperty.call(cambios, 'sku')
                     ? cambios.sku ?? null
                     : productoActual.sku;
-                if (skuDuplicado(sku, cooperativaId, productoId)) {
-                    return { estado: 'sku_duplicado' };
+                if (skuDuplicado(estado, sku, cooperativaId, productoId)) {
+                    return { resultado: { estado: 'sku_duplicado' } };
                 }
 
                 const productoActualizado: ProductoDato = {
@@ -155,28 +152,28 @@ export function crearRepositorioProductos(datos: DatosAplicacion, guardar: Guard
                     ),
                 };
 
-                await guardar(siguiente);
-                estado = siguiente;
-
                 return {
-                    estado: 'actualizado',
-                    producto: productoConStock(productoActualizado),
+                    resultado: {
+                        estado: 'actualizado',
+                        producto: productoConStock(siguiente, productoActualizado),
+                    },
+                    datosSiguientes: siguiente,
                 };
             });
         },
 
         darDeBaja(productoId: number, cooperativaId: number): Promise<boolean> {
-            return serializar(async () => {
+            return repositorioDatos.ejecutar<boolean>(async (estado) => {
                 const productoActual = estado.productos.find(
                     (item) =>
                         item.id === productoId && item.cooperativa_id === cooperativaId,
                 );
                 if (!productoActual) {
-                    return false;
+                    return { resultado: false };
                 }
 
                 if (!productoActual.activo) {
-                    return true;
+                    return { resultado: true };
                 }
 
                 const productoActualizado = { ...productoActual, activo: false };
@@ -189,9 +186,10 @@ export function crearRepositorioProductos(datos: DatosAplicacion, guardar: Guard
                     ),
                 };
 
-                await guardar(siguiente);
-                estado = siguiente;
-                return true;
+                return {
+                    resultado: true,
+                    datosSiguientes: siguiente,
+                };
             });
         },
     };

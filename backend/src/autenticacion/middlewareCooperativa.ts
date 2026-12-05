@@ -1,6 +1,6 @@
 import type { Request, RequestHandler } from 'express';
 import type { DatosAplicacion } from '../database/modelos';
-import { verificarTokenAcceso } from './seguridad';
+import { obtenerUsuarioIdAutenticado } from './identidad';
 
 export interface ContextoCooperativa {
     usuarioId: number;
@@ -21,15 +21,8 @@ export function crearMiddlewareCooperativa(
     secretoJwt: string,
 ): RequestHandler {
     return (req, res, next) => {
-        const token = leerTokenBearer(req);
-        const usuarioId = token ? verificarTokenAcceso(token, secretoJwt) : null;
-
+        const usuarioId = obtenerUsuarioIdAutenticado(req, datos, secretoJwt);
         if (!usuarioId) {
-            return res.status(401).json({ error: 'Autenticación requerida' });
-        }
-
-        const usuario = datos.usuarios.find((item) => item.id === usuarioId && item.activo);
-        if (!usuario) {
             return res.status(401).json({ error: 'Autenticación requerida' });
         }
 
@@ -58,9 +51,4 @@ export function crearMiddlewareCooperativa(
 
         return next();
     };
-}
-
-function leerTokenBearer(req: Request): string | null {
-    const coincidencia = req.get('authorization')?.match(/^Bearer ([^\s]+)$/i);
-    return coincidencia?.[1] ?? null;
 }

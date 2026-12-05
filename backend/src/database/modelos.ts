@@ -48,6 +48,47 @@ export interface ExistenciaDato {
     cantidad: number;
 }
 
+export type EstadoPedido = 'recibido' | 'preparado' | 'entregado' | 'cancelado';
+
+export interface PedidoDato {
+    id: number;
+    cooperativa_id: number;
+    cliente_id: number;
+    estado: EstadoPedido;
+    creado_en: string;
+    actualizado_en: string;
+}
+
+export interface DetallePedidoDato {
+    id: number;
+    cooperativa_id: number;
+    pedido_id: number;
+    producto_id: number;
+    nombre_producto: string;
+    cantidad: number;
+    precio_unitario: number;
+    subtotal: number;
+}
+
+export type TipoMovimientoStock =
+    | 'entrada'
+    | 'venta'
+    | 'devolucion'
+    | 'ajuste'
+    | 'pedido'
+    | 'cancelacion_pedido';
+
+export interface MovimientoStockDato {
+    id: number;
+    cooperativa_id: number;
+    producto_id: number;
+    venta_id: number | null;
+    pedido_id: number | null;
+    tipo: TipoMovimientoStock;
+    variacion: number;
+    creado_en: string;
+}
+
 export interface DatosAplicacion {
     cooperativas: CooperativaDato[];
     usuarios: UsuarioDato[];
@@ -56,4 +97,7 @@ export interface DatosAplicacion {
     clientes: ClienteDato[];
     productos: ProductoDato[];
     existencias: ExistenciaDato[];
+    pedidos: PedidoDato[];
+    detalle_pedido: DetallePedidoDato[];
+    movimientos_stock: MovimientoStockDato[];
 }

@@ -157,5 +157,8 @@
             "producto_id": 5,
             "cantidad": 7
         }
-    ]
+    ],
+    "pedidos": [],
+    "detalle_pedido": [],
+    "movimientos_stock": []
 }

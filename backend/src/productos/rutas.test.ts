@@ -10,6 +10,7 @@ const TOKEN_VENDEDOR = crearTokenAcceso(4, SECRETO_PRUEBA);
 const TOKEN_ADMIN_MIEL = crearTokenAcceso(6, SECRETO_PRUEBA);
 const TOKEN_ADMIN_VALLE = crearTokenAcceso(7, SECRETO_PRUEBA);
 const TOKEN_COMPRADOR = crearTokenAcceso(5, SECRETO_PRUEBA);
+const DATOS_BASE: DatosAplicacion = baseDatos;
 
 let servidor: Server;
 let urlBase: string;
@@ -51,9 +52,9 @@ afterEach(async () => {
 
 function crearDatosPrueba(): DatosAplicacion {
     return {
-        cooperativas: baseDatos.cooperativas.map((item) => ({ ...item })),
+        cooperativas: DATOS_BASE.cooperativas.map((item) => ({ ...item })),
         usuarios: [
-            ...baseDatos.usuarios.map((item) => ({ ...item })),
+            ...DATOS_BASE.usuarios.map((item) => ({ ...item })),
             {
                 id: 6,
                 nombre: 'Admin Miel',
@@ -70,14 +71,17 @@ function crearDatosPrueba(): DatosAplicacion {
             },
         ],
         cooperativa_usuarios: [
-            ...baseDatos.cooperativa_usuarios.map((item) => ({ ...item })),
+            ...DATOS_BASE.cooperativa_usuarios.map((item) => ({ ...item })),
             { cooperativa_id: 2, usuario_id: 6, rol: 'admin', activo: true },
             { cooperativa_id: 1, usuario_id: 7, rol: 'admin', activo: true },
         ],
-        credenciales_usuario: baseDatos.credenciales_usuario.map((item) => ({ ...item })),
-        clientes: baseDatos.clientes.map((item) => ({ ...item })),
-        productos: baseDatos.productos.map((item) => ({ ...item })),
-        existencias: baseDatos.existencias.map((item) => ({ ...item })),
+        credenciales_usuario: DATOS_BASE.credenciales_usuario.map((item) => ({ ...item })),
+        clientes: DATOS_BASE.clientes.map((item) => ({ ...item })),
+        productos: DATOS_BASE.productos.map((item) => ({ ...item })),
+        existencias: DATOS_BASE.existencias.map((item) => ({ ...item })),
+        pedidos: DATOS_BASE.pedidos.map((item) => ({ ...item })),
+        detalle_pedido: DATOS_BASE.detalle_pedido.map((item) => ({ ...item })),
+        movimientos_stock: DATOS_BASE.movimientos_stock.map((item) => ({ ...item })),
     };
 }
 

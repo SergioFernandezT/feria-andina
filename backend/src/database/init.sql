@@ -99,25 +99,67 @@ CREATE TABLE detalle_venta (
         REFERENCES productos(cooperativa_id, id)
 );
 
+CREATE TABLE pedidos (
+    id              bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    cooperativa_id  bigint NOT NULL REFERENCES cooperativas(id),
+    cliente_id      bigint NOT NULL REFERENCES clientes(id),
+    estado          text NOT NULL DEFAULT 'recibido'
+                    CHECK (estado IN ('recibido', 'preparado', 'entregado', 'cancelado')),
+    creado_en       timestamptz NOT NULL DEFAULT now(),
+    actualizado_en  timestamptz NOT NULL DEFAULT now(),
+    UNIQUE (cooperativa_id, id)
+);
+
+CREATE TABLE detalle_pedido (
+    id                  bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    cooperativa_id      bigint NOT NULL,
+    pedido_id           bigint NOT NULL,
+    producto_id         bigint NOT NULL,
+    nombre_producto     text NOT NULL,
+    cantidad            numeric(12, 3) NOT NULL CHECK (cantidad > 0),
+    precio_unitario     numeric(12, 2) NOT NULL CHECK (precio_unitario >= 0),
+    subtotal            numeric(14, 2) GENERATED ALWAYS AS
+                        (round(precio_unitario * cantidad, 2)) STORED,
+    UNIQUE (cooperativa_id, pedido_id, producto_id),
+    FOREIGN KEY (cooperativa_id, pedido_id)
+        REFERENCES pedidos(cooperativa_id, id),
+    FOREIGN KEY (cooperativa_id, producto_id)
+        REFERENCES productos(cooperativa_id, id)
+);
+
 CREATE TABLE movimientos_stock (
     id              bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
     cooperativa_id  bigint NOT NULL,
     producto_id     bigint NOT NULL,
     venta_id        bigint,
+    pedido_id       bigint,
     tipo            text NOT NULL
-                    CHECK (tipo IN ('entrada', 'venta', 'devolucion', 'ajuste')),
+                    CHECK (
+                        tipo IN (
+                            'entrada',
+                            'venta',
+                            'devolucion',
+                            'ajuste',
+                            'pedido',
+                            'cancelacion_pedido'
+                        )
+                    ),
     variacion       numeric(12, 3) NOT NULL CHECK (variacion <> 0),
     creado_en       timestamptz NOT NULL DEFAULT now(),
     CHECK (
         tipo = 'ajuste'
-        OR (tipo IN ('entrada', 'devolucion') AND variacion > 0)
-        OR (tipo = 'venta' AND variacion < 0)
+        OR (tipo IN ('entrada', 'devolucion', 'cancelacion_pedido') AND variacion > 0)
+        OR (tipo IN ('venta', 'pedido') AND variacion < 0)
     ),
     CHECK (tipo <> 'venta' OR venta_id IS NOT NULL),
+    CHECK (tipo NOT IN ('pedido', 'cancelacion_pedido') OR pedido_id IS NOT NULL),
+    CHECK (pedido_id IS NULL OR venta_id IS NULL),
     FOREIGN KEY (cooperativa_id, producto_id)
         REFERENCES productos(cooperativa_id, id),
     FOREIGN KEY (cooperativa_id, venta_id, producto_id)
-        REFERENCES detalle_venta(cooperativa_id, venta_id, producto_id)
+        REFERENCES detalle_venta(cooperativa_id, venta_id, producto_id),
+    FOREIGN KEY (cooperativa_id, pedido_id, producto_id)
+        REFERENCES detalle_pedido(cooperativa_id, pedido_id, producto_id)
 );
 
 CREATE INDEX ventas_cooperativa_fecha_idx
@@ -126,6 +168,12 @@ CREATE INDEX ventas_cooperativa_fecha_idx
 CREATE INDEX ventas_cliente_fecha_idx
     ON ventas(cliente_id, fecha DESC)
     WHERE cliente_id IS NOT NULL;
+
+CREATE INDEX pedidos_cooperativa_fecha_idx
+    ON pedidos(cooperativa_id, creado_en DESC);
+
+CREATE INDEX pedidos_cliente_fecha_idx
+    ON pedidos(cliente_id, creado_en DESC);
 
 CREATE INDEX movimientos_stock_producto_fecha_idx
     ON movimientos_stock(cooperativa_id, producto_id, creado_en DESC);
@@ -140,3 +188,14 @@ LEFT JOIN detalle_venta d
     ON d.cooperativa_id = v.cooperativa_id
    AND d.venta_id = v.id
 GROUP BY v.cooperativa_id, v.id;
+
+CREATE VIEW totales_pedidos AS
+SELECT
+    p.cooperativa_id,
+    p.id AS pedido_id,
+    COALESCE(SUM(d.subtotal), 0) AS total
+FROM pedidos p
+LEFT JOIN detalle_pedido d
+    ON d.cooperativa_id = p.cooperativa_id
+   AND d.pedido_id = p.id
+GROUP BY p.cooperativa_id, p.id;

@@ -1,6 +1,6 @@
 # API de pedidos
 
-> Contrato propuesto; todavía no está implementado.
+> Implementado en el backend sobre el almacenamiento JSON provisional. `init.sql` documenta el modelo relacional; PostgreSQL aún no está conectado.
 
 Todas las rutas requieren `Authorization: Bearer <accessToken>`. La API separa la identidad del comprador de la membresía interna de cooperativa:
 

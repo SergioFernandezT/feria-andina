@@ -1,9 +1,17 @@
 import express, { type ErrorRequestHandler, Request, Response } from 'express';
+import { crearMiddlewareCliente } from './autenticacion/middlewareCliente';
 import { crearMiddlewareCooperativa } from './autenticacion/middlewareCooperativa';
 import { crearRouterAutenticacion } from './autenticacion/rutas';
 import baseDatos from './database/db.json';
 import type { DatosAplicacion } from './database/modelos';
 import { guardarDatos } from './database/persistencia';
+import { crearRepositorioDatos } from './database/repositorioDatos';
+import { crearRepositorioPedidos } from './pedidos/repositorio';
+import {
+    crearRouterCatalogo,
+    crearRouterPedidosComprador,
+    crearRouterPedidosCooperativa,
+} from './pedidos/rutas';
 import { crearRepositorioProductos } from './productos/repositorio';
 import { crearRouterProductos } from './productos/rutas';
 
@@ -17,6 +25,9 @@ export function crearAplicacion(
     }
 
     const aplicacion = express();
+    const repositorioDatos = crearRepositorioDatos(datos, guardar);
+    const repositorioProductos = crearRepositorioProductos(repositorioDatos);
+    const repositorioPedidos = crearRepositorioPedidos(repositorioDatos);
 
     aplicacion.use(express.json());
 
@@ -26,9 +37,30 @@ export function crearAplicacion(
 
     aplicacion.use('/api/auth', crearRouterAutenticacion(datos, secretoJwt));
     aplicacion.use(
+        '/api/catalogo',
+        crearRouterCatalogo(
+            repositorioPedidos,
+            crearMiddlewareCliente(datos, secretoJwt),
+        ),
+    );
+    aplicacion.use(
+        '/api/pedidos',
+        crearRouterPedidosComprador(
+            repositorioPedidos,
+            crearMiddlewareCliente(datos, secretoJwt),
+        ),
+    );
+    aplicacion.use(
+        '/api/cooperativa/pedidos',
+        crearRouterPedidosCooperativa(
+            repositorioPedidos,
+            crearMiddlewareCooperativa(datos, secretoJwt),
+        ),
+    );
+    aplicacion.use(
         '/api/productos',
         crearRouterProductos(
-            crearRepositorioProductos(datos, guardar),
+            repositorioProductos,
             crearMiddlewareCooperativa(datos, secretoJwt),
         ),
     );
