@@ -1,5 +1,5 @@
 import type { Request, RequestHandler } from 'express';
-import type { DatosAplicacion } from '../database/modelos';
+import type { RepositorioAutenticacion } from './repositorio';
 import { obtenerUsuarioIdAutenticado } from './identidad';
 
 export interface ContextoCooperativa {
@@ -17,18 +17,20 @@ declare global {
 }
 
 export function crearMiddlewareCooperativa(
-    datos: Pick<DatosAplicacion, 'usuarios' | 'cooperativa_usuarios'>,
+    repositorio: Pick<RepositorioAutenticacion, 'usuarioActivo' | 'membresiasActivas'>,
     secretoJwt: string,
 ): RequestHandler {
-    return (req, res, next) => {
-        const usuarioId = obtenerUsuarioIdAutenticado(req, datos, secretoJwt);
+    return async (req: Request, res, next) => {
+        const usuarioId = obtenerUsuarioIdAutenticado(req, secretoJwt);
         if (!usuarioId) {
             return res.status(401).json({ error: 'Autenticación requerida' });
         }
 
-        const membresias = datos.cooperativa_usuarios.filter(
-            (item) => item.usuario_id === usuarioId && item.activo,
-        );
+        if (!(await repositorio.usuarioActivo(usuarioId))) {
+            return res.status(401).json({ error: 'Autenticación requerida' });
+        }
+
+        const membresias = await repositorio.membresiasActivas(usuarioId);
 
         if (membresias.length === 0) {
             return res.status(403).json({ error: 'El usuario no tiene una membresía activa' });

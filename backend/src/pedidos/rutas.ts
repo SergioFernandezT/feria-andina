@@ -18,11 +18,11 @@ export function crearRouterCatalogo(
     const router = Router();
     router.use(autenticarComprador);
 
-    router.get('/', (req, res) => {
+    router.get('/', async (req, res) => {
         if (tieneConsulta(req)) {
             return res.status(400).json({ error: 'Parámetro de consulta inválido' });
         }
-        return res.status(200).json(repositorio.listarCatalogo());
+        return res.status(200).json(await repositorio.listarCatalogo());
     });
 
     return router;
@@ -35,7 +35,7 @@ export function crearRouterPedidosComprador(
     const router = Router();
     router.use(autenticarComprador);
 
-    router.get('/', (req, res) => {
+    router.get('/', async (req, res) => {
         const contexto = obtenerContextoCliente(req, res);
         if (!contexto) {
             return;
@@ -44,7 +44,7 @@ export function crearRouterPedidosComprador(
             return res.status(400).json({ error: 'Parámetro de consulta inválido' });
         }
 
-        return res.status(200).json(repositorio.listarComprador(contexto.clienteId));
+        return res.status(200).json(await repositorio.listarComprador(contexto.clienteId));
     });
 
     router.post('/', async (req, res) => {
@@ -77,7 +77,7 @@ export function crearRouterPedidosComprador(
         return res.status(201).json(resultado.pedido);
     });
 
-    router.get('/:pedidoId', (req: Request<{ pedidoId: string }>, res) => {
+    router.get('/:pedidoId', async (req: Request<{ pedidoId: string }>, res) => {
         const contexto = obtenerContextoCliente(req, res);
         if (!contexto) {
             return;
@@ -91,7 +91,7 @@ export function crearRouterPedidosComprador(
             return res.status(400).json({ error: 'ID de pedido inválido' });
         }
 
-        const pedido = repositorio.obtenerComprador(pedidoId, contexto.clienteId);
+        const pedido = await repositorio.obtenerComprador(pedidoId, contexto.clienteId);
         if (!pedido) {
             return res.status(404).json({ error: 'Pedido no encontrado' });
         }
@@ -137,7 +137,7 @@ export function crearRouterPedidosCooperativa(
     const router = Router();
     router.use(autenticarCooperativa);
 
-    router.get('/', (req, res) => {
+    router.get('/', async (req, res) => {
         const contexto = obtenerContextoCooperativa(req, res);
         if (!contexto) {
             return;
@@ -155,10 +155,10 @@ export function crearRouterPedidosCooperativa(
 
         return res
             .status(200)
-            .json(repositorio.listarCooperativa(contexto.cooperativaId, estado));
+            .json(await repositorio.listarCooperativa(contexto.cooperativaId, estado));
     });
 
-    router.get('/:pedidoId', (req: Request<{ pedidoId: string }>, res) => {
+    router.get('/:pedidoId', async (req: Request<{ pedidoId: string }>, res) => {
         const contexto = obtenerContextoCooperativa(req, res);
         if (!contexto) {
             return;
@@ -172,7 +172,7 @@ export function crearRouterPedidosCooperativa(
             return res.status(400).json({ error: 'ID de pedido inválido' });
         }
 
-        const pedido = repositorio.obtenerCooperativa(
+        const pedido = await repositorio.obtenerCooperativa(
             pedidoId,
             contexto.cooperativaId,
         );

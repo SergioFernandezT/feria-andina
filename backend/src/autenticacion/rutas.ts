@@ -7,50 +7,17 @@ import {
     verificarHashContrasena,
     verificarTokenAcceso
 } from "./seguridad";
+import type {
+    PerfilAutenticado,
+    RepositorioAutenticacion,
+    UsuarioSesion
+} from "./repositorio";
 
-export interface UsuarioAutenticado {
-    id: number;
-    nombre: string;
-    email: string;
-    membresiaActiva: {
-        cooperativaId: number;
-        cooperativaNombre: string;
-        rol: "admin" | "vendedor";
-    } | null;
-}
-
-interface UsuarioRegistro {
-    id: number;
-    nombre: string;
-    email: string;
-    activo: boolean;
-}
-
-interface CredencialUsuario {
-    usuario_id: number;
-    hash_contrasena: string;
-}
-
-export interface DatosAutenticacion {
-    usuarios: UsuarioRegistro[];
-    credenciales_usuario: CredencialUsuario[];
-    cooperativas: { id: number; nombre: string }[];
-    cooperativa_usuarios: {
-        cooperativa_id: number;
-        usuario_id: number;
-        rol: string;
-        activo: boolean;
-    }[];
-}
+export type UsuarioAutenticado = PerfilAutenticado;
 
 interface CuerpoLogin {
     email: string;
     contrasena: string;
-}
-
-interface SesionRefresh {
-    usuarioId: number;
-    expiraEn: number;
 }
 
 interface OpcionesCookieRefresh {
@@ -64,9 +31,11 @@ const NOMBRE_COOKIE_REFRESH = "refreshToken";
 const DURACION_REFRESH_MS = 30 * 24 * 60 * 60 * 1000;
 const EMAIL_VALIDO = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-export function crearRouterAutenticacion(datos: DatosAutenticacion, secretoJwt: string): Router {
+export function crearRouterAutenticacion(
+    repositorio: RepositorioAutenticacion,
+    secretoJwt: string
+): Router {
     const router = Router();
-    const sesiones = new Map<string, SesionRefresh>();
     const opcionesCookie = {
         httpOnly: true,
         secure: process.env.NODE_ENV === "production",
@@ -80,107 +49,125 @@ export function crearRouterAutenticacion(datos: DatosAutenticacion, secretoJwt: 
             return res.status(400).json({ error: "Email o contraseña inválidos" });
         }
 
-        const usuario = await autenticarUsuario(datos, cuerpo.email, cuerpo.contrasena);
-        if (!usuario) {
+        const credenciales = await repositorio.buscarCredenciales(cuerpo.email);
+        const hashComparacion =
+            credenciales.hashComparacion ?? credenciales.hashContrasena;
+        const contrasenaValida = hashComparacion
+            ? await verificarHashContrasena(cuerpo.contrasena, hashComparacion)
+            : false;
+
+        if (
+            !credenciales.usuario ||
+            !credenciales.usuario.activo ||
+            !credenciales.hashContrasena ||
+            !contrasenaValida
+        ) {
             return res.status(401).json({ error: "Credenciales inválidas" });
         }
 
-        return responderSesion(res, usuario, datos, sesiones, secretoJwt, opcionesCookie);
+        return responderSesion(
+            res,
+            credenciales.usuario,
+            repositorio,
+            secretoJwt,
+            opcionesCookie
+        );
     });
 
-    router.post("/refresh", (req, res) => {
+    router.post("/refresh", async (req, res) => {
         const token = leerCookie(req, NOMBRE_COOKIE_REFRESH);
         if (!token) {
             return res.status(401).json({ error: "Sesión inválida o vencida" });
         }
 
-        const hashToken = hashearTokenRefresh(token);
-        const sesion = sesiones.get(hashToken);
-        if (!sesion || sesion.expiraEn <= Date.now()) {
-            sesiones.delete(hashToken);
+        const tokenNuevo = randomBytes(32).toString("base64url");
+        const hashNuevo = hashearTokenRefresh(tokenNuevo);
+        const usuarioId = await repositorio.rotarSesionRefresh(
+            hashearTokenRefresh(token),
+            hashNuevo,
+            new Date(Date.now() + DURACION_REFRESH_MS)
+        );
+        if (!usuarioId) {
             res.clearCookie(NOMBRE_COOKIE_REFRESH, opcionesCookie);
             return res.status(401).json({ error: "Sesión inválida o vencida" });
         }
 
-        const usuario = datos.usuarios.find((item) => item.id === sesion.usuarioId && item.activo);
-        sesiones.delete(hashToken);
-        if (!usuario) {
-            res.clearCookie(NOMBRE_COOKIE_REFRESH, opcionesCookie);
-            return res.status(401).json({ error: "Sesión inválida o vencida" });
-        }
-
-        return responderSesion(res, usuario, datos, sesiones, secretoJwt, opcionesCookie);
+        return responderSesionPreparada(
+            res,
+            usuarioId,
+            tokenNuevo,
+            repositorio,
+            secretoJwt,
+            opcionesCookie
+        );
     });
 
-    router.post("/logout", (req, res) => {
+    router.post("/logout", async (req, res) => {
         const token = leerCookie(req, NOMBRE_COOKIE_REFRESH);
         if (token) {
-            sesiones.delete(hashearTokenRefresh(token));
+            await repositorio.revocarSesionRefresh(hashearTokenRefresh(token));
         }
 
         res.clearCookie(NOMBRE_COOKIE_REFRESH, opcionesCookie);
         return res.status(204).end();
     });
 
-    router.get("/me", (req, res) => {
+    router.get("/me", async (req, res) => {
         const token = leerTokenBearer(req);
         const usuarioId = token ? verificarTokenAcceso(token, secretoJwt) : null;
         const usuario = usuarioId
-            ? datos.usuarios.find((item) => item.id === usuarioId && item.activo)
-            : undefined;
+            ? await repositorio.obtenerPerfil(usuarioId)
+            : null;
 
         if (!usuario) {
             return res.status(401).json({ error: "Autenticación requerida" });
         }
 
-        return res.json(perfilPublico(usuario, datos));
+        return res.json(usuario);
     });
 
     return router;
 }
 
-async function autenticarUsuario(
-    datos: DatosAutenticacion,
-    email: string,
-    contrasena: string
-): Promise<UsuarioRegistro | null> {
-    const emailNormalizado = email.trim().toLowerCase();
-    const usuario = datos.usuarios.find((item) => item.email.trim().toLowerCase() === emailNormalizado);
-    const credencial = usuario
-        ? datos.credenciales_usuario.find((item) => item.usuario_id === usuario.id)
-        : undefined;
-    const hashComparacion = credencial?.hash_contrasena ?? datos.credenciales_usuario[0]?.hash_contrasena;
-    const contrasenaValida = hashComparacion
-        ? await verificarHashContrasena(contrasena, hashComparacion)
-        : false;
-
-    if (!usuario || !usuario.activo || !credencial || !contrasenaValida) {
-        return null;
-    }
-
-    return usuario;
-}
-
-function responderSesion(
+async function responderSesion(
     res: Response,
-    usuario: UsuarioRegistro,
-    datos: DatosAutenticacion,
-    sesiones: Map<string, SesionRefresh>,
+    usuario: UsuarioSesion,
+    repositorio: RepositorioAutenticacion,
     secretoJwt: string,
     opcionesCookie: OpcionesCookieRefresh
-) {
-    const ahora = Date.now();
-    for (const [hash, sesion] of sesiones) {
-        if (sesion.expiraEn <= ahora) {
-            sesiones.delete(hash);
-        }
+) : Promise<Response> {
+    const tokenRefresh = randomBytes(32).toString("base64url");
+    const hashToken = hashearTokenRefresh(tokenRefresh);
+    await repositorio.crearSesionRefresh(
+        usuario.id,
+        hashToken,
+        new Date(Date.now() + DURACION_REFRESH_MS)
+    );
+    return responderSesionPreparada(
+        res,
+        usuario.id,
+        tokenRefresh,
+        repositorio,
+        secretoJwt,
+        opcionesCookie
+    );
+}
+
+async function responderSesionPreparada(
+    res: Response,
+    usuarioId: number,
+    tokenRefresh: string,
+    repositorio: RepositorioAutenticacion,
+    secretoJwt: string,
+    opcionesCookie: OpcionesCookieRefresh
+): Promise<Response> {
+    const usuario = await repositorio.obtenerPerfil(usuarioId);
+    if (!usuario) {
+        await repositorio.revocarSesionRefresh(hashearTokenRefresh(tokenRefresh));
+        res.clearCookie(NOMBRE_COOKIE_REFRESH, opcionesCookie);
+        return res.status(401).json({ error: "Autenticación requerida" });
     }
 
-    const tokenRefresh = randomBytes(32).toString("base64url");
-    sesiones.set(hashearTokenRefresh(tokenRefresh), {
-        usuarioId: usuario.id,
-        expiraEn: ahora + DURACION_REFRESH_MS
-    });
     res.cookie(NOMBRE_COOKIE_REFRESH, tokenRefresh, {
         ...opcionesCookie,
         maxAge: DURACION_REFRESH_MS
@@ -190,39 +177,8 @@ function responderSesion(
         accessToken: crearTokenAcceso(usuario.id, secretoJwt),
         tokenType: "Bearer",
         expiresIn: DURACION_TOKEN_ACCESO_SEGUNDOS,
-        usuario: perfilPublico(usuario, datos)
+        usuario
     });
-}
-
-function perfilPublico(
-    usuario: UsuarioRegistro,
-    datos: DatosAutenticacion
-): UsuarioAutenticado {
-    const membresias = datos.cooperativa_usuarios.filter(
-        (item) => item.usuario_id === usuario.id && item.activo
-    );
-    const membresia = membresias.length === 1 ? membresias[0] : undefined;
-    const cooperativa = membresia
-        ? datos.cooperativas.find((item) => item.id === membresia.cooperativa_id)
-        : undefined;
-    const rol =
-        membresia?.rol === "admin" || membresia?.rol === "vendedor"
-            ? membresia.rol
-            : null;
-
-    return {
-        id: usuario.id,
-        nombre: usuario.nombre,
-        email: usuario.email,
-        membresiaActiva:
-            membresia && cooperativa && rol
-                ? {
-                      cooperativaId: cooperativa.id,
-                      cooperativaNombre: cooperativa.nombre,
-                      rol
-                  }
-                : null
-    };
 }
 
 function esCuerpoLogin(valor: unknown): valor is CuerpoLogin {

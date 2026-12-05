@@ -58,9 +58,7 @@ export type ResultadoCancelarPedido =
     | { estado: 'no_encontrado' }
     | { estado: 'no_cancelable' };
 
-export type RepositorioPedidos = ReturnType<typeof crearRepositorioPedidos>;
-
-interface ProductoCatalogo {
+export interface ProductoCatalogo {
     id: number;
     cooperativa_id: number;
     cooperativa_nombre: string;
@@ -69,6 +67,30 @@ interface ProductoCatalogo {
     descripcion: string | null;
     precio: number;
     stock_disponible: number;
+}
+
+export interface RepositorioPedidos {
+    listarCatalogo(): Promise<ProductoCatalogo[]>;
+    listarComprador(clienteId: number): Promise<PedidoResumen[]>;
+    obtenerComprador(pedidoId: number, clienteId: number): Promise<PedidoDetalle | undefined>;
+    listarCooperativa(
+        cooperativaId: number,
+        estado?: EstadoPedido,
+    ): Promise<PedidoResumenCooperativa[]>;
+    obtenerCooperativa(
+        pedidoId: number,
+        cooperativaId: number,
+    ): Promise<PedidoDetalleCooperativa | undefined>;
+    crear(
+        clienteId: number,
+        items: readonly ItemPedidoNuevo[],
+    ): Promise<ResultadoCrearPedido>;
+    cancelar(pedidoId: number, clienteId: number): Promise<ResultadoCancelarPedido>;
+    cambiarEstado(
+        pedidoId: number,
+        cooperativaId: number,
+        estado: 'preparado' | 'entregado',
+    ): Promise<ResultadoActualizarPedido>;
 }
 
 const TIPOS_MOVIMIENTO_PEDIDO: readonly TipoMovimientoStock[] = [
@@ -190,7 +212,7 @@ export function crearRepositorioPedidos(repositorioDatos: RepositorioDatos) {
     }
 
     return {
-        listarCatalogo(): ProductoCatalogo[] {
+        async listarCatalogo(): Promise<ProductoCatalogo[]> {
             const datos = repositorioDatos.obtener();
             return datos.productos
                 .filter((producto) => producto.activo)
@@ -218,7 +240,7 @@ export function crearRepositorioPedidos(repositorioDatos: RepositorioDatos) {
                 });
         },
 
-        listarComprador(clienteId: number): PedidoResumen[] {
+        async listarComprador(clienteId: number): Promise<PedidoResumen[]> {
             const datos = repositorioDatos.obtener();
             return datos.pedidos
                 .filter((pedido) => pedido.cliente_id === clienteId)
@@ -226,7 +248,10 @@ export function crearRepositorioPedidos(repositorioDatos: RepositorioDatos) {
                 .map((pedido) => resumenComprador(datos, pedido));
         },
 
-        obtenerComprador(pedidoId: number, clienteId: number): PedidoDetalle | undefined {
+        async obtenerComprador(
+            pedidoId: number,
+            clienteId: number,
+        ): Promise<PedidoDetalle | undefined> {
             const datos = repositorioDatos.obtener();
             const pedido = datos.pedidos.find(
                 (item) => item.id === pedidoId && item.cliente_id === clienteId,
@@ -234,10 +259,10 @@ export function crearRepositorioPedidos(repositorioDatos: RepositorioDatos) {
             return pedido ? detallePedido(datos, pedido) : undefined;
         },
 
-        listarCooperativa(
+        async listarCooperativa(
             cooperativaId: number,
             estado?: EstadoPedido,
-        ): PedidoResumenCooperativa[] {
+        ): Promise<PedidoResumenCooperativa[]> {
             const datos = repositorioDatos.obtener();
             return datos.pedidos
                 .filter(
@@ -249,10 +274,10 @@ export function crearRepositorioPedidos(repositorioDatos: RepositorioDatos) {
                 .map((pedido) => resumenCooperativa(datos, pedido));
         },
 
-        obtenerCooperativa(
+        async obtenerCooperativa(
             pedidoId: number,
             cooperativaId: number,
-        ): PedidoDetalleCooperativa | undefined {
+        ): Promise<PedidoDetalleCooperativa | undefined> {
             const datos = repositorioDatos.obtener();
             const pedido = datos.pedidos.find(
                 (item) =>

@@ -23,7 +23,21 @@ export type ResultadoModificarProducto =
     | { estado: 'sku_duplicado' }
     | { estado: 'no_encontrado' };
 
-export type RepositorioProductos = ReturnType<typeof crearRepositorioProductos>;
+export interface RepositorioProductos {
+    listar(cooperativaId: number, incluirInactivos?: boolean): Promise<Producto[]>;
+    obtenerPorId(
+        productoId: number,
+        cooperativaId: number,
+        incluirInactivos?: boolean,
+    ): Promise<Producto | undefined>;
+    crear(cooperativaId: number, nuevo: ProductoNuevo): Promise<ResultadoCrearProducto>;
+    modificar(
+        productoId: number,
+        cooperativaId: number,
+        cambios: CambiosProducto,
+    ): Promise<ResultadoModificarProducto>;
+    darDeBaja(productoId: number, cooperativaId: number): Promise<boolean>;
+}
 
 export function crearRepositorioProductos(repositorioDatos: RepositorioDatos) {
     function productoConStock(datos: DatosAplicacion, producto: ProductoDato): Producto {
@@ -54,7 +68,7 @@ export function crearRepositorioProductos(repositorioDatos: RepositorioDatos) {
     }
 
     return {
-        listar(cooperativaId: number, incluirInactivos = false): Producto[] {
+        async listar(cooperativaId: number, incluirInactivos = false): Promise<Producto[]> {
             const datos = repositorioDatos.obtener();
             return datos.productos
                 .filter(
@@ -65,11 +79,11 @@ export function crearRepositorioProductos(repositorioDatos: RepositorioDatos) {
                 .map((producto) => productoConStock(datos, producto));
         },
 
-        obtenerPorId(
+        async obtenerPorId(
             productoId: number,
             cooperativaId: number,
             incluirInactivos = false,
-        ): Producto | undefined {
+        ): Promise<Producto | undefined> {
             const datos = repositorioDatos.obtener();
             const producto = datos.productos.find(
                 (item) =>

@@ -1,6 +1,8 @@
 import { createServer, type Server } from "node:http";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { crearAplicacion } from "../aplicacion";
+import baseDatos from "../database/db.json";
+import { crearRepositoriosMemoria } from "../database/repositoriosMemoria";
 
 const SECRETO_PRUEBA = "secreto-de-prueba-para-autenticacion-32-bytes";
 const EMAIL_DEMO = "demo@feria-andina.test";
@@ -10,7 +12,9 @@ let servidor: Server;
 let urlBase: string;
 
 beforeAll(async () => {
-    servidor = createServer(crearAplicacion(SECRETO_PRUEBA));
+    servidor = createServer(
+        crearAplicacion(SECRETO_PRUEBA, crearRepositoriosMemoria(baseDatos)),
+    );
 
     await new Promise<void>((resolve, reject) => {
         servidor.once("error", reject);

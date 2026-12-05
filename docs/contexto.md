@@ -1,6 +1,6 @@
 # Feria Andina
 
-Feria Andina es una aplicación para que cooperativas gestionen productos, stock y ventas. La pila prevista es React, TypeScript y Redux Toolkit en el frontend, y Node, Express y PostgreSQL en el backend. El diseño contempla aislar los datos por cooperativa. Los usuarios internos se vinculan a cooperativas mediante membresías con rol de admin o vendedor. Los compradores tienen una cuenta de usuario y un perfil de cliente independiente; una venta puede vincularse opcionalmente con ese perfil.
+Feria Andina es una aplicación para que cooperativas gestionen productos, stock y ventas. La pila es React, TypeScript y Redux Toolkit en el frontend, y Node, Express y PostgreSQL en el backend. El diseño contempla aislar los datos por cooperativa. Los usuarios internos se vinculan a cooperativas mediante membresías con rol de admin o vendedor. Los compradores tienen una cuenta de usuario y un perfil de cliente independiente; una venta puede vincularse opcionalmente con ese perfil.
 
 ## Pedidos de compra
 
@@ -14,6 +14,6 @@ El pedido es independiente de `ventas`: el comprador confirma el pedido en estad
 
 El modelo conceptual requiere `pedidos` y `detalle_pedido`, con cooperativa, cliente, estado, producto, nombre del producto capturado, cantidad y precio unitario confirmado. El historial de movimientos de stock debe poder referenciar el detalle del pedido, registrando la salida al confirmar y la reposición al cancelar. Esto es un cambio respecto del esquema actual: `ventas` exige un `vendedor_id` y `movimientos_stock` se relaciona hoy con `detalle_venta`, por lo que no se debe tratar el pedido del comprador como una venta sin adaptar explícitamente ese modelo.
 
-El contrato de endpoints está documentado en [api-pedidos.md](./api-pedidos.md) y las rutas backend y pruebas están implementadas sobre el almacenamiento JSON provisional. `init.sql` incluye el modelo relacional, pero PostgreSQL aún no está conectado. Quedan pendientes las vistas frontend de compra y gestión de pedidos. Pagos, envíos, pedidos con productos de varias cooperativas y carritos persistentes quedan fuera de esta funcionalidad.
+El contrato de endpoints está documentado en [api-pedidos.md](./api-pedidos.md). Las rutas backend usan PostgreSQL para autenticación, productos y pedidos; las operaciones de stock se ejecutan en transacciones. La configuración de conexión y preparación manual del esquema se describe en [postgresql.md](./postgresql.md). Quedan pendientes las vistas frontend de compra y gestión de pedidos. Pagos, envíos, pedidos con productos de varias cooperativas y carritos persistentes quedan fuera de esta funcionalidad.
 
 El DER del modelo de negocio está en [diagrama-der.md](./diagrama-der.md).

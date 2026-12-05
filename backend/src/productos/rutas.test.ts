@@ -4,6 +4,7 @@ import { crearTokenAcceso } from '../autenticacion/seguridad';
 import { crearAplicacion } from '../aplicacion';
 import baseDatos from '../database/db.json';
 import type { DatosAplicacion } from '../database/modelos';
+import { crearRepositoriosMemoria } from '../database/repositoriosMemoria';
 
 const SECRETO_PRUEBA = 'secreto-de-prueba-para-autenticacion-32-bytes';
 const TOKEN_VENDEDOR = crearTokenAcceso(4, SECRETO_PRUEBA);
@@ -19,9 +20,12 @@ let datosGuardados: DatosAplicacion[];
 beforeEach(async () => {
     datosGuardados = [];
     servidor = createServer(
-        crearAplicacion(SECRETO_PRUEBA, crearDatosPrueba(), async (datos) => {
-            datosGuardados.push(datos);
-        }),
+        crearAplicacion(
+            SECRETO_PRUEBA,
+            crearRepositoriosMemoria(crearDatosPrueba(), async (datos) => {
+                datosGuardados.push(datos);
+            }),
+        ),
     );
 
     await new Promise<void>((resolve, reject) => {

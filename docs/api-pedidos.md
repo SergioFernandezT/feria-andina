@@ -1,6 +1,6 @@
 # API de pedidos
 
-> Implementado en el backend sobre el almacenamiento JSON provisional. `init.sql` documenta el modelo relacional; PostgreSQL aún no está conectado.
+> Implementado en el backend con PostgreSQL. Ver [postgresql.md](./postgresql.md) para configurar la conexión y preparar el esquema.
 
 Todas las rutas requieren `Authorization: Bearer <accessToken>`. La API separa la identidad del comprador de la membresía interna de cooperativa:
 
@@ -166,8 +166,8 @@ Los errores usan `{ "error": "..." }`.
 
 ## Garantías y pruebas requeridas
 
-- En PostgreSQL, confirmar pedido y cancelar deben ejecutarse en una transacción. Bloquear las filas de existencias en orden estable, validar todas las cantidades y solo entonces escribir pedido, detalles, movimientos y existencias.
-- En el almacenamiento JSON provisional, serializar la mutación completa dentro de una única instancia para que dos confirmaciones concurrentes no consuman el mismo stock. Varias instancias requieren persistencia transaccional compartida, como PostgreSQL.
+- Confirmar pedido y cancelar se ejecutan en transacciones PostgreSQL. Las operaciones bloquean filas de producto/existencia antes de validar y modificar stock, y escriben pedido, detalles y movimientos dentro de la misma transacción.
+- Las confirmaciones concurrentes por la misma existencia se serializan mediante bloqueos de fila de PostgreSQL, incluso si hay varias instancias del backend.
 - Probar que el comprador A no puede consultar ni cancelar pedidos del comprador B.
 - Probar que un usuario de la cooperativa A no puede listar, consultar ni cambiar el estado de pedidos de la cooperativa B, incluso si intenta enviar IDs de cooperativa en body o query.
 - Probar que una solicitud con productos de varias cooperativas no crea pedido ni cambia stock.

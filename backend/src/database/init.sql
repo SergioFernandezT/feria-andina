@@ -1,3 +1,7 @@
+CREATE SCHEMA IF NOT EXISTS feria_andina;
+
+SET search_path TO feria_andina;
+
 CREATE TABLE cooperativas (
     id          bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
     nombre      text NOT NULL,

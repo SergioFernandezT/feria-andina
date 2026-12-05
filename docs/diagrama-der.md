@@ -1,6 +1,6 @@
 # Diagrama entidad-relación
 
-Este DER representa el modelo de negocio definido actualmente en `backend/src/database/init.sql`: identidad, membresías, catálogo e inventario, ventas y pedidos de compradores. Mermaid se usa porque GitHub y varios editores Markdown pueden renderizarlo en línea.
+Este DER representa el modelo de negocio definido actualmente en `backend/src/database/init.sql`: identidad, membresías, catálogo e inventario, ventas y pedidos de compradores. La aplicación utiliza PostgreSQL para autenticación, productos y pedidos. Mermaid se usa porque GitHub y varios editores Markdown pueden renderizarlo en línea.
 
 ```mermaid
 erDiagram
@@ -148,14 +148,14 @@ erDiagram
 - **Flujo del pedido:** `recibido → preparado → entregado`. Solo se cancela desde `recibido`; la cancelación repone existencias y agrega movimientos compensatorios. Un pedido no es una venta y no requiere vendedor.
 - **Ventas:** una venta se atribuye a un usuario que pertenece a la cooperativa y puede tener un cliente opcional. Sus líneas guardan precio y descuento; el descuento va de `0` a `1`.
 - **Movimientos:** una variación negativa registra salida (`venta` o `pedido`); una positiva registra entrada, devolución o reposición por cancelación. Un movimiento no puede referenciar simultáneamente una venta y un pedido. Los movimientos de ajustes no requieren una línea de venta/pedido.
-- **Atomicidad:** confirmar o cancelar un pedido debe actualizar pedido, detalle, existencia y movimientos como una única operación. La implementación actual usa almacenamiento JSON serializado en una instancia; PostgreSQL aún no está conectado.
+- **Atomicidad:** confirmar o cancelar un pedido actualiza pedido, detalle, existencia y movimientos en una transacción PostgreSQL con bloqueos de fila para coordinar confirmaciones concurrentes.
 
 ## Notas sobre las restricciones del esquema
 
 - Las relaciones de ventas usan claves foráneas compuestas para asegurar que la venta, el vendedor y sus productos pertenezcan a la misma cooperativa.
 - `detalle_venta.subtotal` y `detalle_pedido.subtotal` son columnas generadas. Los totales de encabezado se calculan mediante las vistas `totales_ventas` y `totales_pedidos`; no se almacenan en `ventas` ni en `pedidos`.
 - La base permite que un pedido o una venta no tenga líneas; la API de pedidos impone que un pedido nuevo tenga al menos una.
-- El DER describe el modelo relacional documentado en `init.sql`; el almacenamiento JSON provisional mantiene las mismas entidades principales, pero no aplica restricciones de base de datos.
+- El DER describe el modelo relacional documentado en `init.sql`. El esquema se aplica manualmente y la aplicación no lo crea ni importa datos al arrancar. La configuración está en [postgresql.md](./postgresql.md).
 
 ## Otras formas de visualizarlo
 

@@ -17,7 +17,7 @@ export function crearRouterProductos(
     const router = Router();
     router.use(autenticar);
 
-    router.get('/', (req, res) => {
+    router.get('/', async (req, res) => {
         const contexto = obtenerContexto(req, res);
         if (!contexto) {
             return;
@@ -41,9 +41,9 @@ export function crearRouterProductos(
             return res.status(403).json({ error: 'Permisos insuficientes' });
         }
 
-        return res.status(200).json(
-            repositorio.listar(contexto.cooperativaId, incluirInactivos === 'true'),
-        );
+        return res
+            .status(200)
+            .json(await repositorio.listar(contexto.cooperativaId, incluirInactivos === 'true'));
     });
 
     router.post('/', async (req, res) => {
@@ -65,7 +65,7 @@ export function crearRouterProductos(
         return res.status(201).json(resultado.producto);
     });
 
-    router.get('/:productoId', (req: Request<{ productoId: string }>, res) => {
+    router.get('/:productoId', async (req: Request<{ productoId: string }>, res) => {
         const contexto = obtenerContexto(req, res);
         if (!contexto) {
             return;
@@ -76,7 +76,7 @@ export function crearRouterProductos(
             return res.status(400).json({ error: 'ID de producto inválido' });
         }
 
-        const producto = repositorio.obtenerPorId(
+        const producto = await repositorio.obtenerPorId(
             productoId,
             contexto.cooperativaId,
             contexto.rol === 'admin',
