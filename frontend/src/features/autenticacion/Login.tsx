@@ -2,7 +2,7 @@ import { useState, type FormEvent } from "react"
 import type { CredencialesLogin } from "./autenticacionApi"
 import styles from "./Login.module.css"
 
-interface LoginProps {
+type LoginProps = {
   error: string | null
   isSubmitting: boolean
   onSubmit: (credenciales: CredencialesLogin) => Promise<void>

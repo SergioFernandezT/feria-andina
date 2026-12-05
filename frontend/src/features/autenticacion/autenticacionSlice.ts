@@ -1,13 +1,13 @@
 import { createSlice, type PayloadAction } from "@reduxjs/toolkit"
 import type { UsuarioAutenticado } from "./autenticacionApi"
 
-interface EstadoAutenticacion {
+type EstadoAutenticacion = {
   accessToken: string | null
   usuario: UsuarioAutenticado | null
   inicializando: boolean
 }
 
-interface SesionActiva {
+type SesionActiva = {
   accessToken: string
   usuario: UsuarioAutenticado
 }

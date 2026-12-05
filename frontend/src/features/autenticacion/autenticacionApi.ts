@@ -1,19 +1,19 @@
 import { createApi, fetchBaseQuery } from "@reduxjs/toolkit/query/react"
 
-export interface UsuarioAutenticado {
+export type UsuarioAutenticado = {
   id: number
   nombre: string
   email: string
 }
 
-export interface SesionAutenticacion {
+export type SesionAutenticacion = {
   accessToken: string
   tokenType: "Bearer"
   expiresIn: number
   usuario: UsuarioAutenticado
 }
 
-export interface CredencialesLogin {
+export type CredencialesLogin ={
   email: string
   contrasena: string
 }

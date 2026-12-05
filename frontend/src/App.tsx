@@ -118,10 +118,10 @@ export const App = () => {
 
       <section aria-live="polite" className="panel-contenido">
         {inicializando ? (
-          <div className="estado-cargando" role="status">
+          <output className="estado-cargando">
             <span aria-hidden="true" className="indicador-carga" />
             <p>Verificando tu sesión…</p>
-          </div>
+          </output>
         ) : usuario ? (
           <section aria-labelledby="sesion-title" className="panel-sesion">
             <p className="sesion-etiqueta">Sesión iniciada</p>
