@@ -11,7 +11,7 @@ export function crearPoolPostgres(
         connectionString,
         options: '-c search_path=feria_andina',
         max: 10,
-        connectionTimeoutMillis: 5_000,
+        connectionTimeoutMillis: 10_000,
         idleTimeoutMillis: 30_000,
     });
 }
@@ -19,7 +19,7 @@ export function crearPoolPostgres(
 export async function verificarConexionPostgres(pool: Pool): Promise<void> {
     await pool.query('SELECT 1');
     const resultado = await pool.query<{ tabla: string | null }>(
-        `SELECT to_regclass('sesiones_refresh')::text AS tabla`,
+        `SELECT to_regclass('feria_andina.sesiones_refresh')::text AS tabla`,
     );
     if (!resultado.rows[0]?.tabla) {
         throw new Error(

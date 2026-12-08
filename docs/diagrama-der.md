@@ -1,6 +1,6 @@
 # Diagrama entidad-relación
 
-Este DER representa el modelo de negocio definido actualmente en `backend/src/database/init.sql`: identidad, membresías, catálogo e inventario, ventas y pedidos de compradores. La aplicación utiliza PostgreSQL para autenticación, productos y pedidos. Mermaid se usa porque GitHub y varios editores Markdown pueden renderizarlo en línea.
+Este DER representa el modelo de negocio definido actualmente en `backend/src/database/init.sql`: identidad, membresías, catálogo e inventario, ventas y pedidos de compradores. La aplicación utiliza PostgreSQL para autenticación, productos y pedidos; el dashboard consulta las tablas de ventas existentes para obtener estadísticas. Mermaid se usa porque GitHub y varios editores Markdown pueden renderizarlo en línea.
 
 ```mermaid
 erDiagram
@@ -147,6 +147,7 @@ erDiagram
 - **Pedido confirmado:** un pedido contiene productos de una sola cooperativa. El backend exige al menos una línea, cantidades positivas con hasta tres decimales y stock suficiente. El nombre y precio unitario se guardan en el detalle como datos históricos; el subtotal se redondea a dos decimales.
 - **Flujo del pedido:** `recibido → preparado → entregado`. Solo se cancela desde `recibido`; la cancelación repone existencias y agrega movimientos compensatorios. Un pedido no es una venta y no requiere vendedor.
 - **Ventas:** una venta se atribuye a un usuario que pertenece a la cooperativa y puede tener un cliente opcional. Sus líneas guardan precio y descuento; el descuento va de `0` a `1`.
+- **Dashboard de ventas:** las estadísticas se calculan solo con `ventas.estado = 'confirmada'`, agrupadas por `ventas.fecha`; los ingresos suman `detalle_venta.subtotal`. Los pedidos entregados no aparecen como ventas y no hay una relación directa entre `pedidos` y `ventas` ni una conversión automática. La aplicación todavía no registra ventas mediante un flujo de escritura, aunque el esquema y el endpoint de consulta sí existen.
 - **Movimientos:** una variación negativa registra salida (`venta` o `pedido`); una positiva registra entrada, devolución o reposición por cancelación. Un movimiento no puede referenciar simultáneamente una venta y un pedido. Los movimientos de ajustes no requieren una línea de venta/pedido.
 - **Atomicidad:** confirmar o cancelar un pedido actualiza pedido, detalle, existencia y movimientos en una transacción PostgreSQL con bloqueos de fila para coordinar confirmaciones concurrentes.
 

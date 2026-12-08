@@ -31,6 +31,8 @@ La migración crea `feria_andina.sesiones_refresh` si todavía no existe; no hac
 
 ## Datos iniciales
 
-`backend/src/database/db.json` deja de ser la fuente de datos en el servidor: el backend conectado a PostgreSQL no carga ni sincroniza ese archivo. `init.sql` crea las tablas y vistas, pero no inserta usuarios, cooperativas ni productos. Antes de probar el login o las rutas de negocio, cargar datos iniciales en PostgreSQL mediante un proceso de seed/migración revisado para esa base.
+`backend/src/database/db.json` deja de ser la fuente de datos en el servidor: el backend conectado a PostgreSQL no carga ni sincroniza ese archivo. `init.sql` crea el esquema, las vistas y datos de prueba para dos cooperativas: usuarios, perfiles de cliente, membresías, productos, existencias, ventas confirmadas, un pedido entregado y sus movimientos de stock. Las dos ventas de noviembre de 2026 deben aparecer en el dashboard con el rango correspondiente; el pedido entregado permanece separado y no se suma como venta.
+
+Los usuarios `demo@feria-andina.test` y `comprador@feria-andina.test` reciben las credenciales scrypt incluidas en el seed. El seed está destinado solo a una base de desarrollo vacía. No ejecutar en producción ni volver a ejecutar sobre un esquema existente: el DDL y los datos no son idempotentes. `sesiones_refresh` queda vacía porque las sesiones se crean durante el inicio de sesión y no deben presembrarse.
 
 Las pruebas automatizadas usan repositorios en memoria y no requieren una base PostgreSQL. Para validar una conexión real, configurar `DATABASE_URL`, ejecutar el esquema manualmente y arrancar la aplicación.
