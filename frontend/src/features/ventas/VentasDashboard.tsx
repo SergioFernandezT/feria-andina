@@ -191,14 +191,14 @@ export const VentasDashboard = () => {
           )}
 
           {data.totales.cantidad_ventas === 0 && (
-            <div className="ventas-sin-datos" role="status">
+            <output className="ventas-sin-datos">
               <h3>Sin ventas confirmadas en este período</h3>
               <p>
                 Cuando haya ventas confirmadas, vas a ver acá sus ingresos,
                 productos y evolución mensual. Los pedidos se consultan por
                 separado.
               </p>
-            </div>
+            </output>
           )}
 
           <section
