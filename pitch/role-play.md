@@ -31,3 +31,22 @@ Funcionó: Cambiaría:
 
 La versión final del equipo y una frase por persona: qué cambio en mi forma de explicar.
 
+# Rosa
+
+## Enganche
+
+Rosa, ¿te pasó que se te pierde un pedido entre las 20 artesanas y no sabés quién lo tomó?
+## Problema
+Hoy coordinás todo por celular y a mano. Si una compra mezcla productos de varias cooperativas, nadie sabe de dónde salió cada cosa, y si algo falla, perdés el pedido y la venta.
+
+## Qué hicimos
+Armamos la base de Feria Andina: un sistema donde cada cooperativa, cada artesana y cada producto quedan registrados. Cuando alguien compra, el sistema sabe qué producto es de qué cooperativa. Y si alguien quiere una venta solo de tu cooperativa, el sistema lo permite y no deja colar productos de otras.
+
+## Qué hice yo
+Yo definí cómo se guarda esa información y las reglas: qué se puede mezclar y qué no, y lo dejé escrito para que el sistema lo controle solo.
+
+## Dato
+Son 5 piezas de información y 7 controles automáticos; uno de ellos impide que se cuele un producto de otra cooperativa en una venta tuya.
+
+## Cierre
+Con esto no perdés pedidos y vendés con confianza. ¿Probamos con tus 20 artesanas en la próxima etapa?
