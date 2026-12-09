@@ -1,0 +1,164 @@
+{
+    "cooperativas": [
+        {
+            "id": 1,
+            "nombre": "Cooperativa Valle Verde",
+            "creada_en": "2026-12-01T10:00:00Z"
+        },
+        {
+            "id": 2,
+            "nombre": "Cooperativa Miel del Norte",
+            "creada_en": "2026-12-01T10:15:00Z"
+        },
+        {
+            "id": 3,
+            "nombre": "Cooperativa Textiles de la Puna",
+            "creada_en": "2026-12-01T10:30:00Z"
+        }
+    ],
+    "usuarios": [
+        {
+            "id": 1,
+            "nombre": "Lucía Fernández",
+            "email": "lucia.fernandez@example.com",
+            "activo": true,
+            "creado_en": "2026-12-02T09:00:00Z"
+        },
+        {
+            "id": 2,
+            "nombre": "Mateo Rojas",
+            "email": "mateo.rojas@example.com",
+            "activo": true,
+            "creado_en": "2026-12-02T09:10:00Z"
+        },
+        {
+            "id": 3,
+            "nombre": "Sofía Quispe",
+            "email": "sofia.quispe@example.com",
+            "activo": true,
+            "creado_en": "2026-12-02T09:20:00Z"
+        },
+        {
+            "id": 4,
+            "nombre": "Usuario Demo",
+            "email": "demo@feria-andina.test",
+            "activo": true,
+            "creado_en": "2026-12-04T23:00:00Z"
+        },
+        {
+            "id": 5,
+            "nombre": "Comprador Demo",
+            "email": "comprador@feria-andina.test",
+            "activo": true,
+            "creado_en": "2026-12-05T02:38:00Z"
+        }
+    ],
+    "cooperativa_usuarios": [
+        {
+            "cooperativa_id": 2,
+            "usuario_id": 4,
+            "rol": "vendedor",
+            "activo": true
+        }
+    ],
+    "credenciales_usuario": [
+        {
+            "usuario_id": 4,
+            "hash_contrasena": "scrypt$b1-sF7tbrAWm-8LCHLo0Rw$r10Q3cfV6PT-C90-7htYLhiyxYSPDJjnyqXhMBkoATMssz5S6kj86kmDyMOdI2pFNKq67l7pyrseLNzCZqUsfA"
+        },
+        {
+            "usuario_id": 5,
+            "hash_contrasena": "scrypt$lVcKhapkjDXPwGf45p4zOg$5Gagc0K8anZQwZnFmN6L7BvJBACC_UMqZf0iGSpUbPj3vbxvx2FZsA8Va9R96MeTPuY2L2GHQ-FJNxm4OtbrBg"
+        }
+    ],
+    "clientes": [
+        {
+            "id": 1,
+            "usuario_id": 5,
+            "telefono": null,
+            "creado_en": "2026-12-05T02:38:00Z"
+        }
+    ],
+    "productos": [
+        {
+            "id": 1,
+            "cooperativa_id": 1,
+            "sku": "VV-001",
+            "nombre": "Quinoa real",
+            "descripcion": "Bolsa de 1 kg",
+            "precio": 4200.00,
+            "activo": true,
+            "creado_en": "2026-12-03T11:00:00Z"
+        },
+        {
+            "id": 2,
+            "cooperativa_id": 1,
+            "sku": "VV-002",
+            "nombre": "Harina de maíz",
+            "descripcion": "Bolsa de 1 kg",
+            "precio": 1800.00,
+            "activo": true,
+            "creado_en": "2026-12-03T11:05:00Z"
+        },
+        {
+            "id": 3,
+            "cooperativa_id": 2,
+            "sku": "MN-001",
+            "nombre": "Miel de abeja",
+            "descripcion": "Frasco de 500 g",
+            "precio": 6500.00,
+            "activo": true,
+            "creado_en": "2026-12-03T11:10:00Z"
+        },
+        {
+            "id": 4,
+            "cooperativa_id": 2,
+            "sku": "MN-002",
+            "nombre": "Mermelada de frutos rojos",
+            "descripcion": "Frasco de 300 g",
+            "precio": 3900.00,
+            "activo": true,
+            "creado_en": "2026-12-03T11:15:00Z"
+        },
+        {
+            "id": 5,
+            "cooperativa_id": 3,
+            "sku": "TP-001",
+            "nombre": "Bufanda de lana",
+            "descripcion": "Tejida a mano",
+            "precio": 14500.00,
+            "activo": true,
+            "creado_en": "2026-12-03T11:20:00Z"
+        }
+    ],
+    "existencias": [
+        {
+            "cooperativa_id": 1,
+            "producto_id": 1,
+            "cantidad": 24
+        },
+        {
+            "cooperativa_id": 1,
+            "producto_id": 2,
+            "cantidad": 18
+        },
+        {
+            "cooperativa_id": 2,
+            "producto_id": 3,
+            "cantidad": 12
+        },
+        {
+            "cooperativa_id": 2,
+            "producto_id": 4,
+            "cantidad": 9
+        },
+        {
+            "cooperativa_id": 3,
+            "producto_id": 5,
+            "cantidad": 7
+        }
+    ],
+    "pedidos": [],
+    "detalle_pedido": [],
+    "movimientos_stock": []
+}
