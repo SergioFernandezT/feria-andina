@@ -144,6 +144,9 @@ describe("login de Feria Andina", () => {
       await screen.findByRole("heading", { name: "Hola, Usuario Demo" }),
     ).toBeInTheDocument()
     expect(screen.getByText(usuario.email)).toBeInTheDocument()
+    expect(
+      screen.queryByRole("heading", { name: "El trabajo de todos, más cerca." }),
+    ).toBeNull()
     expect(screen.queryByRole("button", { name: "Resumen" })).toBeNull()
   })
 

@@ -6,6 +6,11 @@
   background: #f4f0e5;
 }
 
+.app-shell-autenticado {
+  display: block;
+  padding: 16px clamp(14px, 3vw, 28px) 32px;
+}
+
 .panel-presentacion {
   position: relative;
   display: flex;
@@ -161,8 +166,77 @@
 }
 
 .panel-contenido-dashboard {
-  align-items: start;
-  justify-items: center;
+  display: block;
+  padding: 0;
+}
+
+.app-autenticada {
+  display: grid;
+  width: min(100%, 1340px);
+  margin: 0 auto;
+  gap: 18px;
+}
+
+.barra-superior {
+  position: sticky;
+  top: 12px;
+  z-index: 20;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px 20px;
+  padding: 12px 18px;
+  border: 1px solid rgba(31, 69, 55, 0.14);
+  border-radius: 18px;
+  background: rgba(23, 60, 50, 0.96);
+  color: #fffaf0;
+  box-shadow: 0 14px 36px rgba(18, 43, 34, 0.16);
+  backdrop-filter: blur(8px);
+}
+
+.marca-compacta {
+  gap: 10px;
+}
+
+.marca-compacta .marca-simbolo {
+  width: 36px;
+  height: 36px;
+  font-size: 0.82rem;
+}
+
+.marca-compacta .marca-nombre {
+  font-size: 0.96rem;
+}
+
+.usuario-barra {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-left: auto;
+}
+
+.usuario-barra-datos {
+  display: grid;
+  justify-items: end;
+  gap: 2px;
+}
+
+.usuario-barra-linea {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.usuario-barra-nombre {
+  margin: 0;
+  color: #fffaf0;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 1.05rem;
+  font-weight: 500;
+  letter-spacing: -0.02em;
 }
 
 .estado-cargando {
@@ -188,90 +262,76 @@
 
 .panel-dashboard {
   display: grid;
-  width: min(100%, 860px);
+  width: 100%;
   min-width: 0;
-  gap: 30px;
-  padding: clamp(24px, 3.5vw, 42px);
+  gap: 22px;
+  padding: clamp(18px, 2.5vw, 28px);
   border: 1px solid rgba(31, 69, 55, 0.1);
-  border-radius: 24px;
+  border-radius: 22px;
   background: #fffdf8;
-  box-shadow: 0 24px 70px rgba(32, 54, 43, 0.12);
+  box-shadow: 0 18px 50px rgba(32, 54, 43, 0.08);
 }
 
 .panel-secciones {
   display: flex;
-  gap: 6px;
-  padding: 5px;
-  border: 1px solid #e1e6de;
-  border-radius: 12px;
-  background: #f7f8f4;
+  flex-wrap: wrap;
+  gap: 4px;
+  padding: 4px;
+  border: 1px solid rgba(255, 250, 240, 0.16);
+  border-radius: 11px;
+  background: rgba(255, 250, 240, 0.08);
 }
 
 .panel-seccion-enlace {
-  min-height: 40px;
-  padding: 0 16px;
+  min-height: 36px;
+  padding: 0 14px;
   border: 0;
   border-radius: 8px;
   background: transparent;
-  color: #526358;
+  color: rgba(255, 250, 240, 0.8);
   font: inherit;
   font-size: 0.82rem;
   font-weight: 700;
   cursor: pointer;
 }
 
+.panel-seccion-enlace:hover {
+  color: #fffaf0;
+  background: rgba(255, 250, 240, 0.1);
+}
+
 .panel-seccion-enlace[aria-current="page"] {
-  background: #1f5a43;
-  color: #fffdf8;
+  background: #fffdf8;
+  color: #173c32;
 }
 
 .panel-seccion-enlace:focus-visible {
-  outline: 3px solid #c97854;
+  outline: 3px solid #f1c99b;
   outline-offset: 2px;
 }
 
-.panel-dashboard-encabezado {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 20px;
-}
-
-.panel-dashboard .sesion-etiqueta {
-  margin-bottom: 12px;
-  color: #a34f35;
-}
-
-.panel-dashboard h2 {
-  margin: 0;
-  color: #1d4235;
-  font-family: Georgia, "Times New Roman", serif;
-  font-size: clamp(2rem, 4vw, 2.65rem);
-  font-weight: 500;
-  letter-spacing: -0.045em;
-}
-
 .sesion-email {
-  margin: 8px 0 12px;
-  color: #69756d;
+  margin: 0;
+  color: rgba(255, 250, 240, 0.72);
+  font-size: 0.76rem;
 }
 
 .dashboard-cooperativa {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 6px;
   margin: 0;
-  color: #345b48;
-  font-size: 0.9rem;
+  color: #f1c99b;
+  font-size: 0.78rem;
   font-weight: 700;
 }
 
 .dashboard-cooperativa span {
-  padding: 4px 9px;
+  padding: 2px 8px;
   border-radius: 999px;
-  background: #e8eee6;
-  color: #526358;
-  font-size: 0.68rem;
+  background: rgba(241, 201, 155, 0.18);
+  color: #fffaf0;
+  font-size: 0.65rem;
   font-weight: 750;
   letter-spacing: 0.05em;
   text-transform: uppercase;
@@ -314,25 +374,25 @@
 
 .boton-salir {
   flex: 0 0 auto;
-  min-height: 44px;
-  padding: 0 16px;
-  border: 0;
+  min-height: 38px;
+  padding: 0 14px;
+  border: 1px solid rgba(255, 250, 240, 0.28);
   border-radius: 10px;
-  background: #1f5a43;
+  background: rgba(255, 250, 240, 0.12);
   color: #fffdf8;
   font: inherit;
-  font-size: 0.85rem;
+  font-size: 0.82rem;
   font-weight: 700;
   cursor: pointer;
 }
 
 .boton-salir:hover:not(:disabled) {
-  background: #174b37;
+  background: rgba(255, 250, 240, 0.22);
 }
 
 .boton-salir:focus-visible {
-  outline: 3px solid #c97854;
-  outline-offset: 3px;
+  outline: 3px solid #f1c99b;
+  outline-offset: 2px;
 }
 
 .boton-salir:disabled {
@@ -347,7 +407,7 @@
 }
 
 @media (max-width: 900px) {
-  .app-shell {
+  .app-shell:not(.app-shell-autenticado) {
     grid-template-columns: minmax(250px, 0.8fr) minmax(400px, 1.2fr);
   }
 
@@ -359,8 +419,12 @@
     font-size: clamp(2.8rem, 6vw, 4.5rem);
   }
 
-  .panel-contenido {
+  .panel-contenido:not(.panel-contenido-dashboard) {
     padding: 28px;
+  }
+
+  .barra-superior {
+    position: static;
   }
 }
 
@@ -371,6 +435,10 @@
     gap: 0;
     min-height: 100vh;
     padding: 12px;
+  }
+
+  .app-shell-autenticado {
+    padding: 10px 10px 24px;
   }
 
   .panel-presentacion {
@@ -404,27 +472,36 @@
     display: none;
   }
 
-  .panel-contenido {
+  .panel-contenido:not(.panel-contenido-dashboard) {
     flex: 1;
     padding: 24px 8px;
     border-radius: 0 0 20px 20px;
     background: #fffaf0;
   }
 
-  .panel-dashboard {
-    gap: 24px;
-    padding: 22px 18px;
-    border-radius: 0;
-    background: transparent;
-    box-shadow: none;
+  .barra-superior {
+    padding: 12px 14px;
+    border-radius: 14px;
   }
 
-  .panel-dashboard-encabezado {
-    flex-direction: column;
-  }
-
-  .boton-salir {
+  .usuario-barra {
     width: 100%;
+    justify-content: space-between;
+    margin-left: 0;
+  }
+
+  .usuario-barra-datos {
+    justify-items: start;
+  }
+
+  .usuario-barra-linea {
+    justify-content: flex-start;
+  }
+
+  .panel-dashboard {
+    gap: 18px;
+    padding: 16px 14px;
+    border-radius: 16px;
   }
 }
 

@@ -6,9 +6,14 @@
 
 .pedidos-encabezado {
   display: flex;
-  align-items: flex-start;
+  flex-wrap: wrap;
+  align-items: center;
   justify-content: space-between;
-  gap: 16px;
+  gap: 12px 18px;
+}
+
+.pedidos-encabezado-titulo {
+  min-width: 0;
 }
 
 .pedidos-etiqueta {
@@ -24,16 +29,16 @@
   margin: 0;
   color: #1d4235;
   font-family: Georgia, "Times New Roman", serif;
-  font-size: clamp(1.7rem, 3vw, 2.1rem);
+  font-size: clamp(1.45rem, 2.4vw, 1.85rem);
   font-weight: 500;
-  letter-spacing: -0.04em;
+  letter-spacing: -0.035em;
 }
 
 .pedidos-resumen {
-  margin: 6px 0 0;
+  margin: 3px 0 0;
   color: #69756d;
-  font-size: 0.88rem;
-  line-height: 1.5;
+  font-size: 0.84rem;
+  line-height: 1.45;
 }
 
 .pedidos-navegacion {
@@ -133,6 +138,63 @@
   width: min(100%, 300px);
 }
 
+.catalogo-herramientas {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 12px;
+  padding: 12px 14px;
+  border: 1px solid #e1e6de;
+  border-radius: 12px;
+  background: #f7f8f4;
+}
+
+.catalogo-herramientas .pedidos-busqueda {
+  flex: 1 1 260px;
+}
+
+.catalogo-herramientas .pedidos-filtro {
+  flex: 0 1 240px;
+  width: auto;
+}
+
+.catalogo-solo-disponibles {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 42px;
+  padding: 0 4px;
+  color: #344a3d;
+  font-size: 0.8rem;
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.catalogo-solo-disponibles input {
+  width: 17px;
+  height: 17px;
+  accent-color: #1f5a43;
+}
+
+.catalogo-resumen-barra {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+}
+
+.catalogo-cooperativa-activa {
+  margin: 0;
+  color: #526358;
+  font-size: 0.78rem;
+}
+
+.catalogo-cooperativa-activa strong {
+  color: #1f5a43;
+}
+
 .pedidos-conteo {
   margin: 0;
   color: #69756d;
@@ -141,8 +203,8 @@
 
 .catalogo-lista {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 12px;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 14px;
   margin: 0;
   padding: 0;
   list-style: none;
@@ -152,16 +214,24 @@
 .historial-tarjeta,
 .pedido-detalle {
   min-width: 0;
-  padding: 18px;
+  padding: 16px;
   border: 1px solid #e1e6de;
   border-radius: 14px;
   background: #fff;
 }
 
 .catalogo-tarjeta {
-  display: grid;
-  align-content: start;
-  gap: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  transition:
+    border-color 140ms ease,
+    box-shadow 140ms ease;
+}
+
+.catalogo-tarjeta:hover {
+  border-color: #c6d2c3;
+  box-shadow: 0 10px 24px rgba(29, 66, 53, 0.06);
 }
 
 .catalogo-tarjeta-encabezado,
@@ -225,6 +295,14 @@
   color: #345b48;
 }
 
+.catalogo-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
 .catalogo-cooperativa {
   margin: 0;
   color: #a34f35;
@@ -232,8 +310,21 @@
   font-weight: 700;
 }
 
+.catalogo-en-carrito {
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: #edf4ee;
+  color: #1f5a43;
+  font-size: 0.68rem;
+  font-weight: 750;
+}
+
 .catalogo-descripcion {
+  display: -webkit-box;
   margin: 0;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
   color: #69756d;
   font-size: 0.82rem;
   line-height: 1.5;
@@ -244,7 +335,7 @@
   align-items: flex-end;
   justify-content: space-between;
   gap: 10px;
-  margin-top: 6px;
+  margin-top: auto;
   padding-top: 12px;
   border-top: 1px solid #edf0ea;
 }
@@ -420,10 +511,18 @@
 }
 
 .carrito-lista,
-.historial-lista,
 .pedido-lineas {
   display: grid;
   gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.historial-lista {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 12px;
   margin: 0;
   padding: 0;
   list-style: none;
@@ -633,9 +732,14 @@
   clip-path: inset(50%);
 }
 
-@media (max-width: 760px) {
-  .catalogo-lista {
+@media (max-width: 580px) {
+  .catalogo-lista,
+  .historial-lista {
     grid-template-columns: minmax(0, 1fr);
+  }
+
+  .catalogo-herramientas .pedidos-filtro {
+    flex: 1 1 100%;
   }
 }
 

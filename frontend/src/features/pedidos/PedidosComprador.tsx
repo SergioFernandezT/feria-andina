@@ -45,6 +45,8 @@ export const PedidosComprador = () => {
   const carrito = useAppSelector(estado => estado.carrito)
   const [vista, setVista] = useState<VistaComprador>("catalogo")
   const [busqueda, setBusqueda] = useState("")
+  const [cooperativaFiltro, setCooperativaFiltro] = useState<string>("")
+  const [soloDisponibles, setSoloDisponibles] = useState(false)
   const [errorOperacion, setErrorOperacion] = useState<string | null>(null)
   const [aviso, setAviso] = useState<string | null>(null)
   const [productoPendiente, setProductoPendiente] =
@@ -83,23 +85,54 @@ export const PedidosComprador = () => {
   const [crearPedido, estadoCreacion] = useCrearPedidoMutation()
   const [cancelarPedido, estadoCancelacion] = useCancelarPedidoMutation()
 
+  const cooperativas = useMemo(() => {
+    const mapa = new Map<number, string>()
+    for (const item of catalogo) {
+      if (!mapa.has(item.cooperativa_id)) {
+        mapa.set(item.cooperativa_id, item.cooperativa_nombre)
+      }
+    }
+    return Array.from(mapa.entries())
+      .map(([id, nombre]) => ({ id, nombre }))
+      .sort((a, b) => a.nombre.localeCompare(b.nombre, "es"))
+  }, [catalogo])
+
+  const cantidadEnCarritoPorProducto = useMemo(() => {
+    const mapa = new Map<number, number>()
+    for (const item of carrito.items) {
+      mapa.set(item.id, item.cantidad)
+    }
+    return mapa
+  }, [carrito.items])
+
+  const hayFiltrosActivos =
+    busqueda.trim() !== "" || cooperativaFiltro !== "" || soloDisponibles
+
   const productosFiltrados = useMemo(() => {
     const texto = busqueda.trim().toLocaleLowerCase("es")
-    if (!texto) {
-      return catalogo
-    }
+    const cooperativaId =
+      cooperativaFiltro === "" ? null : Number(cooperativaFiltro)
 
-    return catalogo.filter(producto =>
-      [
+    return catalogo.filter(producto => {
+      if (soloDisponibles && producto.stock_disponible <= 0) {
+        return false
+      }
+      if (cooperativaId !== null && producto.cooperativa_id !== cooperativaId) {
+        return false
+      }
+      if (!texto) {
+        return true
+      }
+      return [
         producto.nombre,
         producto.sku,
         producto.descripcion,
         producto.cooperativa_nombre,
       ]
         .filter((valor): valor is string => Boolean(valor))
-        .some(valor => valor.toLocaleLowerCase("es").includes(texto)),
-    )
-  }, [busqueda, catalogo])
+        .some(valor => valor.toLocaleLowerCase("es").includes(texto))
+    })
+  }, [busqueda, catalogo, cooperativaFiltro, soloDisponibles])
 
   const agregarAlCarrito = (producto: ProductoCatalogo, cantidad: number) => {
     setErrorOperacion(null)
@@ -200,53 +233,52 @@ export const PedidosComprador = () => {
   return (
     <section aria-labelledby="pedidos-comprador-title" className="pedidos">
       <header className="pedidos-encabezado">
-        <div>
-          <p className="pedidos-etiqueta">Compras de cooperativas</p>
-          <h2 id="pedidos-comprador-title">Encontrá productos de acá</h2>
+        <div className="pedidos-encabezado-titulo">
+          <h2 id="pedidos-comprador-title">Catálogo de cooperativas</h2>
           <p className="pedidos-resumen">
-            Armá un pedido con productos de una sola cooperativa.
+            Un pedido por cooperativa, directo desde el productor.
           </p>
         </div>
-      </header>
 
-      <nav aria-label="Secciones de compra" className="pedidos-navegacion">
-        <button
-          aria-current={vista === "catalogo" ? "page" : undefined}
-          className="pedidos-nav-enlace"
-          onClick={() => {
-            setVista("catalogo")
-            setErrorOperacion(null)
-          }}
-          type="button"
-        >
-          Catálogo
-        </button>
-        <button
-          aria-current={vista === "carrito" ? "page" : undefined}
-          className="pedidos-nav-enlace"
-          onClick={() => {
-            setVista("carrito")
-            setErrorOperacion(null)
-          }}
-          type="button"
-        >
-          Carrito{" "}
-          <span className="pedidos-contador">{carrito.items.length}</span>
-        </button>
-        <button
-          aria-current={
-            vista === "pedidos" || vista === "detalle" ? "page" : undefined
-          }
-          className="pedidos-nav-enlace"
-          onClick={() => {
-            setVista("pedidos")
-            setErrorOperacion(null)
-          }}
-          type="button"
-        >
-          Mis pedidos
-        </button>
-      </nav>
+        <nav aria-label="Secciones de compra" className="pedidos-navegacion">
+          <button
+            aria-current={vista === "catalogo" ? "page" : undefined}
+            className="pedidos-nav-enlace"
+            onClick={() => {
+              setVista("catalogo")
+              setErrorOperacion(null)
+            }}
+            type="button"
+          >
+            Catálogo
+          </button>
+          <button
+            aria-current={vista === "carrito" ? "page" : undefined}
+            className="pedidos-nav-enlace"
+            onClick={() => {
+              setVista("carrito")
+              setErrorOperacion(null)
+            }}
+            type="button"
+          >
+            Carrito{" "}
+            <span className="pedidos-contador">{carrito.items.length}</span>
+          </button>
+          <button
+            aria-current={
+              vista === "pedidos" || vista === "detalle" ? "page" : undefined
+            }
+            className="pedidos-nav-enlace"
+            onClick={() => {
+              setVista("pedidos")
+              setErrorOperacion(null)
+            }}
+            type="button"
+          >
+            Mis pedidos
+          </button>
+        </nav>
+      </header>
 
       {errorOperacion && (
         <p className="pedidos-mensaje pedidos-mensaje-error" role="alert">
@@ -264,15 +296,43 @@ export const PedidosComprador = () => {
 
       {vista === "catalogo" && (
         <section aria-label="Catálogo de productos" className="pedidos-seccion">
-          <label className="pedidos-busqueda">
-            <span>Buscar por producto o cooperativa</span>
-            <input
-              onChange={evento => setBusqueda(evento.target.value)}
-              placeholder="Ej.: miel, quinoa, Valle Verde"
-              type="search"
-              value={busqueda}
-            />
-          </label>
+          <div className="catalogo-herramientas">
+            <label className="pedidos-busqueda">
+              <span>Buscar producto</span>
+              <input
+                onChange={evento => setBusqueda(evento.target.value)}
+                placeholder="Ej.: miel, quinoa, Valle Verde"
+                type="search"
+                value={busqueda}
+              />
+            </label>
+
+            {cooperativas.length > 1 && (
+              <label className="pedidos-filtro">
+                <span>Cooperativa</span>
+                <select
+                  onChange={evento => setCooperativaFiltro(evento.target.value)}
+                  value={cooperativaFiltro}
+                >
+                  <option value="">Todas las cooperativas</option>
+                  {cooperativas.map(coop => (
+                    <option key={coop.id} value={String(coop.id)}>
+                      {coop.nombre}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            )}
+
+            <label className="catalogo-solo-disponibles">
+              <input
+                checked={soloDisponibles}
+                onChange={evento => setSoloDisponibles(evento.target.checked)}
+                type="checkbox"
+              />
+              <span>Solo disponibles</span>
+            </label>
+          </div>
 
           {cargandoCatalogo ? (
             <EstadoPedidos texto="Cargando el catálogo…" />
@@ -315,27 +375,52 @@ export const PedidosComprador = () => {
           ) : productosFiltrados.length === 0 ? (
             <EstadoVacio
               titulo={
-                busqueda
+                hayFiltrosActivos
                   ? "No encontramos coincidencias"
                   : "Todavía no hay productos"
               }
               texto={
-                busqueda
-                  ? "Probá con otro nombre o cooperativa."
+                hayFiltrosActivos
+                  ? "Probá ajustando la búsqueda o los filtros activos."
                   : "Los productos activos de las cooperativas aparecerán acá."
+              }
+              accion={
+                hayFiltrosActivos ? (
+                  <button
+                    className="pedidos-boton pedidos-boton-secundario"
+                    onClick={() => {
+                      setBusqueda("")
+                      setCooperativaFiltro("")
+                      setSoloDisponibles(false)
+                    }}
+                    type="button"
+                  >
+                    Limpiar filtros
+                  </button>
+                ) : undefined
               }
             />
           ) : (
             <>
-              <p aria-live="polite" className="pedidos-conteo">
-                {productosFiltrados.length}{" "}
-                {productosFiltrados.length === 1
-                  ? "producto disponible"
-                  : "productos disponibles"}
-              </p>
+              <div className="catalogo-resumen-barra">
+                <p aria-live="polite" className="pedidos-conteo">
+                  {productosFiltrados.length}{" "}
+                  {productosFiltrados.length === 1
+                    ? "producto disponible"
+                    : "productos disponibles"}
+                </p>
+                {carrito.cooperativaNombre && (
+                  <p className="catalogo-cooperativa-activa">
+                    Carrito activo: <strong>{carrito.cooperativaNombre}</strong>
+                  </p>
+                )}
+              </div>
               <ul className="catalogo-lista">
                 {productosFiltrados.map(producto => (
                   <TarjetaCatalogo
+                    cantidadEnCarrito={
+                      cantidadEnCarritoPorProducto.get(producto.id) ?? 0
+                    }
                     key={producto.id}
                     onAgregar={agregarAlCarrito}
                     producto={producto}
@@ -623,10 +708,15 @@ export const PedidosComprador = () => {
 
 type TarjetaCatalogoProps = {
   producto: ProductoCatalogo
+  cantidadEnCarrito: number
   onAgregar: (producto: ProductoCatalogo, cantidad: number) => void
 }
 
-const TarjetaCatalogo = ({ producto, onAgregar }: TarjetaCatalogoProps) => {
+const TarjetaCatalogo = ({
+  producto,
+  cantidadEnCarrito,
+  onAgregar,
+}: TarjetaCatalogoProps) => {
   const [cantidad, setCantidad] = useState(
     String(Math.min(1, producto.stock_disponible)),
   )
@@ -648,9 +738,21 @@ const TarjetaCatalogo = ({ producto, onAgregar }: TarjetaCatalogoProps) => {
           {producto.stock_disponible > 0 ? "Disponible" : "Sin stock"}
         </span>
       </div>
-      <p className="catalogo-cooperativa">{producto.cooperativa_nombre}</p>
+      <div className="catalogo-meta">
+        <p className="catalogo-cooperativa">{producto.cooperativa_nombre}</p>
+        {cantidadEnCarrito > 0 && (
+          <span className="catalogo-en-carrito">
+            En carrito:{" "}
+            {new Intl.NumberFormat("es-AR", {
+              maximumFractionDigits: 3,
+            }).format(cantidadEnCarrito)}
+          </span>
+        )}
+      </div>
       {producto.descripcion && (
-        <p className="catalogo-descripcion">{producto.descripcion}</p>
+        <p className="catalogo-descripcion" title={producto.descripcion}>
+          {producto.descripcion}
+        </p>
       )}
       <div className="catalogo-pie">
         <div>

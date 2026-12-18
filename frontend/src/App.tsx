@@ -103,34 +103,36 @@ export const App = () => {
   }
 
   return (
-    <main className="app-shell">
-      <aside className="panel-presentacion">
-        <div className="marca">
-          <span aria-hidden="true" className="marca-simbolo">
-            FA
-          </span>
-          <span className="marca-nombre">
-            Feria <strong>Andina</strong>
-          </span>
-        </div>
+    <main className={`app-shell${usuario ? " app-shell-autenticado" : ""}`}>
+      {!usuario && (
+        <aside className="panel-presentacion">
+          <div className="marca">
+            <span aria-hidden="true" className="marca-simbolo">
+              FA
+            </span>
+            <span className="marca-nombre">
+              Feria <strong>Andina</strong>
+            </span>
+          </div>
 
-        <div className="presentacion-contenido">
-          <p className="presentacion-etiqueta">Crecemos en comunidad</p>
-          <h1>El trabajo de todos, más cerca.</h1>
-          <p className="presentacion-descripcion">
-            Un espacio para acompañar a las cooperativas y acercar sus productos
-            a más personas.
-          </p>
-        </div>
+          <div className="presentacion-contenido">
+            <p className="presentacion-etiqueta">Crecemos en comunidad</p>
+            <h1>El trabajo de todos, más cerca.</h1>
+            <p className="presentacion-descripcion">
+              Un espacio para acompañar a las cooperativas y acercar sus
+              productos a más personas.
+            </p>
+          </div>
 
-        <div aria-hidden="true" className="ornamento">
-          <span className="ornamento-circulo" />
-          <span className="ornamento-linea" />
-          <span className="ornamento-punto" />
-        </div>
+          <div aria-hidden="true" className="ornamento">
+            <span className="ornamento-circulo" />
+            <span className="ornamento-linea" />
+            <span className="ornamento-punto" />
+          </div>
 
-        <p className="presentacion-pie">Hecho con las manos y el corazón.</p>
-      </aside>
+          <p className="presentacion-pie">Hecho con las manos y el corazón.</p>
+        </aside>
+      )}
 
       <section
         aria-live="polite"
@@ -142,35 +144,18 @@ export const App = () => {
             <p>Verificando tu sesión…</p>
           </output>
         ) : usuario ? (
-          <section aria-labelledby="sesion-title" className="panel-dashboard">
-            <header className="panel-dashboard-encabezado">
-              <div>
-                <p className="sesion-etiqueta">Sesión iniciada</p>
-                <h2 id="sesion-title">Hola, {usuario.nombre}</h2>
-                <p className="sesion-email">{usuario.email}</p>
-                {usuario.membresiaActiva && (
-                  <p className="dashboard-cooperativa">
-                    {usuario.membresiaActiva.cooperativaNombre}
-                    <span>{usuario.membresiaActiva.rol}</span>
-                  </p>
-                )}
+          <div className="app-autenticada">
+            <header className="barra-superior">
+              <div className="marca marca-compacta">
+                <span aria-hidden="true" className="marca-simbolo">
+                  FA
+                </span>
+                <span className="marca-nombre">
+                  Feria <strong>Andina</strong>
+                </span>
               </div>
-              <button
-                className="boton-salir"
-                disabled={estadoCierre.isLoading}
-                onClick={() => void salir()}
-                type="button"
-              >
-                {estadoCierre.isLoading ? "Cerrando sesión…" : "Cerrar sesión"}
-              </button>
-            </header>
-            {error && (
-              <p className="mensaje-error" role="alert">
-                {error}
-              </p>
-            )}
-            {usuario.membresiaActiva ? (
-              <>
+
+              {usuario.membresiaActiva && (
                 <nav
                   aria-label="Secciones de la cooperativa"
                   className="panel-secciones"
@@ -208,19 +193,54 @@ export const App = () => {
                     Pedidos
                   </button>
                 </nav>
-                {seccionCooperativa === "resumen" &&
+              )}
+
+              <div className="usuario-barra">
+                <div className="usuario-barra-datos">
+                  <div className="usuario-barra-linea">
+                    <h2 className="usuario-barra-nombre" id="sesion-title">
+                      Hola, {usuario.nombre}
+                    </h2>
+                    {usuario.membresiaActiva && (
+                      <p className="dashboard-cooperativa">
+                        {usuario.membresiaActiva.cooperativaNombre}
+                        <span>{usuario.membresiaActiva.rol}</span>
+                      </p>
+                    )}
+                  </div>
+                  <p className="sesion-email">{usuario.email}</p>
+                </div>
+                <button
+                  className="boton-salir"
+                  disabled={estadoCierre.isLoading}
+                  onClick={() => void salir()}
+                  type="button"
+                >
+                  {estadoCierre.isLoading ? "Cerrando sesión…" : "Cerrar sesión"}
+                </button>
+              </div>
+            </header>
+
+            <section aria-labelledby="sesion-title" className="panel-dashboard">
+              {error && (
+                <p className="mensaje-error" role="alert">
+                  {error}
+                </p>
+              )}
+              {usuario.membresiaActiva ? (
+                seccionCooperativa === "resumen" &&
                 usuario.membresiaActiva.rol === "admin" ? (
                   <VentasDashboard />
                 ) : seccionCooperativa === "pedidos" ? (
                   <PedidosCooperativa />
                 ) : (
                   <Productos rol={usuario.membresiaActiva.rol} />
-                )}
-              </>
-            ) : (
-              <PedidosComprador />
-            )}
-          </section>
+                )
+              ) : (
+                <PedidosComprador />
+              )}
+            </section>
+          </div>
         ) : (
           <Login
             error={error}

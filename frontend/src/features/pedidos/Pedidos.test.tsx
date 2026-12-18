@@ -247,6 +247,29 @@ describe("pedidos de compradores", () => {
       { id: productoOtraCooperativa.id, cooperativa_id: 3, cantidad: 1 },
     ])
   })
+
+  it("filtra el catálogo por cooperativa y disponibilidad, e indica unidades en carrito", async () => {
+    incluirSegundoProducto = true
+    const { user } = renderWithProviders(<PedidosComprador />, {
+      preloadedState: {
+        autenticacion: {
+          accessToken: "token-comprador",
+          usuario: usuarioComprador,
+          inicializando: false,
+        },
+      },
+    })
+
+    await screen.findByText("Quinoa real")
+    expect(screen.getByText("Harina de maíz")).toBeInTheDocument()
+
+    await user.selectOptions(screen.getByLabelText("Cooperativa"), "3")
+    expect(screen.queryByText("Quinoa real")).toBeNull()
+    expect(screen.getByText("Harina de maíz")).toBeInTheDocument()
+
+    await user.click(screen.getByRole("button", { name: "Agregar" }))
+    expect(screen.getByText("En carrito: 1")).toBeInTheDocument()
+  })
 })
 
 describe("gestión de pedidos de cooperativa", () => {
