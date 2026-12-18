@@ -2,6 +2,7 @@ import { createApi, fetchBaseQuery } from "@reduxjs/toolkit/query/react"
 import type { RootState } from "../../app/store"
 
 export type OrdenProductoVentas = "ingresos" | "unidades"
+export type FuenteEstadisticas = "ventas" | "pedidos" | "ambas"
 
 export type VentaPorMes = {
   mes: string
@@ -14,10 +15,30 @@ export type VentaPorProducto = {
   nombre: string
   unidades_vendidas: number
   ingresos: number
+  precio_promedio: number
   participacion: number
+  participacion_unidades: number
+}
+
+export type ProductoMesEstadistica = {
+  producto_id: number
+  nombre: string
+  unidades_vendidas: number
+  ingresos: number
+  precio_promedio: number
+  participacion_ingresos: number
+  participacion_unidades: number
+}
+
+export type ResumenMesProductos = {
+  mes: string
+  ingresos: number
+  unidades_vendidas: number
+  productos: ProductoMesEstadistica[]
 }
 
 export type EstadisticasVentas = {
+  fuente: FuenteEstadisticas
   periodo: {
     desde: string
     hasta: string
@@ -30,12 +51,14 @@ export type EstadisticasVentas = {
   }
   por_mes: VentaPorMes[]
   por_producto: VentaPorProducto[]
+  productos_por_mes: ResumenMesProductos[]
   producto_seleccionado_por_mes: VentaPorMes[] | null
 }
 
 export type ParametrosEstadisticasVentas = {
   desde: string
   hasta: string
+  fuente: FuenteEstadisticas
   productoId: number | null
   ordenProducto: OrdenProductoVentas
 }
@@ -57,10 +80,11 @@ export const ventasApi = createApi({
       EstadisticasVentas,
       ParametrosEstadisticasVentas
     >({
-      query: ({ desde, hasta, productoId, ordenProducto }) => {
+      query: ({ desde, hasta, fuente, productoId, ordenProducto }) => {
         const parametros = new URLSearchParams({
           desde,
           hasta,
+          fuente,
           orden_producto: ordenProducto,
         })
         if (productoId !== null) {

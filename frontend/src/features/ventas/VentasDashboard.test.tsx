@@ -15,6 +15,7 @@ const usuario = {
 }
 
 const estadisticas = {
+  fuente: "ventas" as const,
   periodo: { desde: "2025-01-01", hasta: "2025-12-31" },
   totales: {
     ingresos: 25350,
@@ -32,7 +33,61 @@ const estadisticas = {
       nombre: "Miel de abeja",
       unidades_vendidas: 3.5,
       ingresos: 21450,
+      precio_promedio: 6128.57,
       participacion: 0.8462,
+      participacion_unidades: 0.7778,
+    },
+    {
+      producto_id: 4,
+      nombre: "Mermelada regional",
+      unidades_vendidas: 1,
+      ingresos: 3900,
+      precio_promedio: 3900,
+      participacion: 0.1538,
+      participacion_unidades: 0.2222,
+    },
+  ],
+  productos_por_mes: [
+    {
+      mes: "2025-01",
+      ingresos: 15600,
+      unidades_vendidas: 3,
+      productos: [
+        {
+          producto_id: 3,
+          nombre: "Miel de abeja",
+          unidades_vendidas: 2,
+          ingresos: 11700,
+          precio_promedio: 5850,
+          participacion_ingresos: 0.75,
+          participacion_unidades: 0.6667,
+        },
+        {
+          producto_id: 4,
+          nombre: "Mermelada regional",
+          unidades_vendidas: 1,
+          ingresos: 3900,
+          precio_promedio: 3900,
+          participacion_ingresos: 0.25,
+          participacion_unidades: 0.3333,
+        },
+      ],
+    },
+    {
+      mes: "2025-02",
+      ingresos: 9750,
+      unidades_vendidas: 1.5,
+      productos: [
+        {
+          producto_id: 3,
+          nombre: "Miel de abeja",
+          unidades_vendidas: 1.5,
+          ingresos: 9750,
+          precio_promedio: 6500,
+          participacion_ingresos: 1,
+          participacion_unidades: 1,
+        },
+      ],
     },
   ],
   producto_seleccionado_por_mes: null,
@@ -83,10 +138,12 @@ beforeEach(() => {
       }
 
       if (url.pathname === "/api/cooperativa/estadisticas/ventas") {
+        const fuenteSolicitada = url.searchParams.get("fuente") ?? "ventas"
         return errorEstadisticas
           ? crearRespuesta(500, { error: "Error temporal de estadísticas" })
           : crearRespuesta(200, {
               ...estadisticas,
+              fuente: fuenteSolicitada,
               ...(sinVentas
                 ? {
                     totales: {
@@ -101,6 +158,12 @@ beforeEach(() => {
                       unidades_vendidas: 0,
                     })),
                     por_producto: [],
+                    productos_por_mes: estadisticas.por_mes.map(mes => ({
+                      mes: mes.mes,
+                      ingresos: 0,
+                      unidades_vendidas: 0,
+                      productos: [],
+                    })),
                   }
                 : {}),
               producto_seleccionado_por_mes: url.searchParams.has("producto_id")
@@ -138,10 +201,10 @@ describe("dashboard de ventas", () => {
       screen.getByRole("rowheader", { name: "Miel de abeja" }),
     ).toBeInTheDocument()
     expect(
-      screen.getByRole("button", { name: "Ver tendencia" }),
+      screen.getAllByRole("button", { name: "Ver tendencia" })[0],
     ).toBeInTheDocument()
 
-    await user.click(screen.getByRole("button", { name: "Ver tendencia" }))
+    await user.click(screen.getAllByRole("button", { name: "Ver tendencia" })[0])
 
     await waitFor(() => {
       expect(
@@ -239,5 +302,55 @@ describe("dashboard de ventas", () => {
     expect(
       screen.getByText(/Los pedidos se consultan por separado/),
     ).toBeInTheDocument()
+  })
+
+  it("muestra gráficos de torta, enfoca por mes y permite conmutar a pedidos o consolidado", async () => {
+    const { user } = renderWithProviders(<VentasDashboard />, {
+      preloadedState: {
+        autenticacion: {
+          accessToken: "token-admin",
+          usuario,
+          inicializando: false,
+        },
+      },
+    })
+
+    expect(
+      await screen.findByRole("heading", { name: "Participación por ingresos ($)" }),
+    ).toBeInTheDocument()
+    expect(
+      screen.getByRole("heading", { name: "Participación por cantidad (u.)" }),
+    ).toBeInTheDocument()
+    expect(
+      screen.getByRole("rowheader", { name: "Mermelada regional" }),
+    ).toBeInTheDocument()
+
+    await user.selectOptions(
+      screen.getByLabelText("Mes foco (tortas y decisiones)"),
+      "2025-02",
+    )
+    expect(
+      screen.queryByRole("rowheader", { name: "Mermelada regional" }),
+    ).toBeNull()
+
+    await user.click(screen.getByRole("button", { name: "Pedidos tienda" }))
+    await waitFor(() => {
+      expect(
+        urlsSolicitadas.some(
+          url => url.searchParams.get("fuente") === "pedidos",
+        ),
+      ).toBe(true)
+    })
+    expect(screen.getByText("Pedidos confirmados")).toBeInTheDocument()
+
+    await user.click(screen.getByRole("button", { name: "Consolidado" }))
+    await waitFor(() => {
+      expect(
+        urlsSolicitadas.some(
+          url => url.searchParams.get("fuente") === "ambas",
+        ),
+      ).toBe(true)
+    })
+    expect(screen.getByText("Operaciones totales")).toBeInTheDocument()
   })
 })

@@ -6,6 +6,7 @@ const MESES_MAXIMOS = 60;
 const PARAMETROS_PERMITIDOS = new Set([
     'desde',
     'hasta',
+    'fuente',
     'producto_id',
     'orden_producto',
 ]);
@@ -66,6 +67,7 @@ function validarPeriodo(
     | {
           desde: string;
           hasta: string;
+          fuente: 'ventas' | 'pedidos' | 'ambas';
           productoId?: number;
           ordenProducto: 'ingresos' | 'unidades';
       }
@@ -82,13 +84,18 @@ function validarPeriodo(
         return undefined;
     }
 
+    const fuente = query.fuente ?? 'ventas';
+    if (fuente !== 'ventas' && fuente !== 'pedidos' && fuente !== 'ambas') {
+        return undefined;
+    }
+
     const ordenProducto = query.orden_producto ?? 'ingresos';
     if (ordenProducto !== 'ingresos' && ordenProducto !== 'unidades') {
         return undefined;
     }
 
     if (query.producto_id === undefined) {
-        return { desde: query.desde, hasta: query.hasta, ordenProducto };
+        return { desde: query.desde, hasta: query.hasta, fuente, ordenProducto };
     }
 
     if (typeof query.producto_id !== 'string' || !/^[1-9]\d*$/.test(query.producto_id)) {
@@ -100,7 +107,7 @@ function validarPeriodo(
         return undefined;
     }
 
-    return { desde: query.desde, hasta: query.hasta, productoId, ordenProducto };
+    return { desde: query.desde, hasta: query.hasta, fuente, productoId, ordenProducto };
 }
 
 function esFechaValida(valor: string): boolean {

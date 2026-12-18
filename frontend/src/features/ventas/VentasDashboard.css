@@ -4,6 +4,82 @@
   gap: 20px;
 }
 
+.ventas-encabezado {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 14px 20px;
+}
+
+.ventas-conmutador {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin: 0;
+  padding: 4px;
+  border: 1px solid #d7dfd5;
+  border-radius: 12px;
+  background: #f4f6f1;
+}
+
+.ventas-conmutador-boton {
+  min-height: 36px;
+  padding: 0 13px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: #526358;
+  font: inherit;
+  font-size: 0.78rem;
+  font-weight: 750;
+  cursor: pointer;
+}
+
+.ventas-conmutador-boton:hover {
+  color: #1d4235;
+}
+
+.ventas-conmutador-boton[aria-pressed="true"] {
+  background: #1f5a43;
+  color: #fffdf8;
+}
+
+.ventas-conmutador-boton:focus-visible,
+.ventas-atajo-boton:focus-visible,
+.ventas-grafico-fila-boton:focus-visible {
+  outline: 3px solid #c97854;
+  outline-offset: 2px;
+}
+
+.ventas-atajos {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.ventas-atajo-boton {
+  min-height: 32px;
+  padding: 4px 11px;
+  border: 1px solid #d5ddd3;
+  border-radius: 999px;
+  background: #fff;
+  color: #345b48;
+  font: inherit;
+  font-size: 0.73rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.ventas-atajo-boton:hover {
+  border-color: #34745b;
+  background: #edf3eb;
+}
+
 .ventas-encabezado h2 {
   margin: 0;
   color: #1d4235;
@@ -31,7 +107,7 @@
 
 .ventas-filtros {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
   align-items: end;
   gap: 12px;
   padding: 16px;
@@ -224,11 +300,33 @@
 
 .ventas-grafico-fila {
   display: grid;
+  width: 100%;
   grid-template-columns: minmax(64px, 85px) minmax(36px, 1fr) minmax(80px, 135px);
   align-items: center;
   gap: 10px;
   color: #526358;
   font-size: 0.75rem;
+}
+
+.ventas-grafico-fila-boton {
+  padding: 6px 8px;
+  border: 1px solid transparent;
+  border-radius: 9px;
+  background: transparent;
+  font: inherit;
+  font-size: 0.75rem;
+  text-align: left;
+  cursor: pointer;
+}
+
+.ventas-grafico-fila-boton:hover {
+  border-color: #dfe6dc;
+  background: #f8faf6;
+}
+
+.ventas-grafico-fila-activa {
+  border-color: #34745b;
+  background: #eff6ef;
 }
 
 .ventas-grafico-fila > span:first-child {
@@ -311,8 +409,232 @@
   white-space: nowrap;
 }
 
+.ventas-insights {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ventas-insight {
+  display: grid;
+  gap: 4px;
+  padding: 12px 14px;
+  border: 1px solid #e1e6de;
+  border-left: 4px solid #34745b;
+  border-radius: 10px;
+  background: #fafbf8;
+}
+
+.ventas-insight-precio-cantidad {
+  border-left-color: #c96f4c;
+}
+
+.ventas-insight-sin-rotacion {
+  border-left-color: #e09f5a;
+}
+
+.ventas-insight strong {
+  color: #1d4235;
+  font-size: 0.82rem;
+}
+
+.ventas-insight span {
+  color: #526358;
+  font-size: 0.76rem;
+  line-height: 1.45;
+}
+
+.ventas-tortas-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.ventas-torta-tarjeta {
+  display: grid;
+  align-content: start;
+  gap: 14px;
+  padding: 16px;
+  border: 1px solid #e5eae2;
+  border-radius: 12px;
+  background: #fcfcf9;
+}
+
+.ventas-torta-encabezado h4 {
+  margin: 0;
+  color: #1d4235;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 1.08rem;
+  font-weight: 500;
+}
+
+.ventas-torta-encabezado p {
+  margin: 4px 0 0;
+  color: #69756d;
+  font-size: 0.76rem;
+}
+
+.ventas-torta-cuerpo {
+  display: grid;
+  grid-template-columns: 185px minmax(0, 1fr);
+  align-items: center;
+  gap: 16px;
+}
+
+.ventas-torta-vacia {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  padding: 8px 0;
+  text-align: center;
+}
+
+.ventas-torta-figura {
+  margin: 0;
+}
+
+.ventas-torta-svg {
+  display: block;
+  width: 185px;
+  height: 185px;
+}
+
+.ventas-torta-porcion {
+  cursor: pointer;
+  transition:
+    opacity 140ms ease,
+    stroke-width 140ms ease;
+}
+
+.ventas-torta-centro-etiqueta {
+  fill: #69756d;
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.ventas-torta-centro-valor {
+  fill: #1d4235;
+  font-size: 15px;
+  font-weight: 800;
+}
+
+.ventas-torta-leyenda {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ventas-torta-item {
+  border-radius: 7px;
+  font-size: 0.75rem;
+}
+
+.ventas-torta-item-boton,
+.ventas-torta-item-contenido {
+  display: grid;
+  width: 100%;
+  grid-template-columns: 10px minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 6px;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  font: inherit;
+  text-align: left;
+}
+
+.ventas-torta-item-boton {
+  cursor: pointer;
+}
+
+.ventas-torta-item-boton:focus-visible {
+  outline: 2px solid #c97854;
+  outline-offset: 1px;
+}
+
+.ventas-torta-item-activo {
+  background: #edf4ee;
+}
+
+.ventas-torta-muestra {
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+}
+
+.ventas-torta-nombre {
+  overflow: hidden;
+  color: #294536;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ventas-torta-valor {
+  color: #69756d;
+  font-variant-numeric: tabular-nums;
+}
+
+.ventas-torta-porcentaje {
+  color: #1d4235;
+  font-variant-numeric: tabular-nums;
+}
+
 .ventas-tabla-productos {
-  min-width: 590px;
+  min-width: 760px;
+}
+
+.ventas-fila-resaltada {
+  background: #f2f7f1;
+}
+
+.ventas-celda-decision {
+  display: grid;
+  gap: 3px;
+  white-space: normal !important;
+}
+
+.ventas-badge {
+  display: inline-block;
+  width: fit-content;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 0.66rem;
+  font-weight: 750;
+}
+
+.ventas-badge-estrella {
+  background: #e2f2e5;
+  color: #1f5a43;
+}
+
+.ventas-badge-alto-valor {
+  background: #f6ead6;
+  color: #7a5116;
+}
+
+.ventas-badge-traccionador {
+  background: #e5eef5;
+  color: #245275;
+}
+
+.ventas-badge-baja-rotacion {
+  background: #f7e9e2;
+  color: #94452e;
+}
+
+.ventas-recomendacion {
+  color: #69756d;
+  font-size: 0.71rem;
+  line-height: 1.35;
 }
 
 .ventas-boton-seleccionar {
@@ -339,9 +661,24 @@
   border: 0;
 }
 
+@media (max-width: 980px) {
+  .ventas-tortas-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
 @media (max-width: 720px) {
   .ventas-indicadores {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .ventas-torta-cuerpo {
+    grid-template-columns: 1fr;
+    justify-items: center;
+  }
+
+  .ventas-torta-leyenda {
+    width: 100%;
   }
 }
 

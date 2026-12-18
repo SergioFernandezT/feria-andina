@@ -202,8 +202,64 @@ function crearDatosPrueba(): DatosAplicacion {
                 subtotal: 42000,
             },
         ],
-        pedidos: DATOS_BASE.pedidos.map((item) => ({ ...item })),
-        detalle_pedido: DATOS_BASE.detalle_pedido.map((item) => ({ ...item })),
+        pedidos: [
+            {
+                id: 1,
+                cooperativa_id: 2,
+                cliente_id: 1,
+                estado: 'entregado',
+                creado_en: '2026-03-05T14:00:00.000Z',
+                actualizado_en: '2026-03-06T14:00:00.000Z',
+            },
+            {
+                id: 2,
+                cooperativa_id: 2,
+                cliente_id: 1,
+                estado: 'cancelado',
+                creado_en: '2026-03-10T14:00:00.000Z',
+                actualizado_en: '2026-03-10T15:00:00.000Z',
+            },
+            {
+                id: 3,
+                cooperativa_id: 1,
+                cliente_id: 1,
+                estado: 'recibido',
+                creado_en: '2026-03-12T14:00:00.000Z',
+                actualizado_en: '2026-03-12T14:00:00.000Z',
+            },
+        ],
+        detalle_pedido: [
+            {
+                id: 1,
+                cooperativa_id: 2,
+                pedido_id: 1,
+                producto_id: 4,
+                nombre_producto: 'Mermelada de frutos rojos',
+                cantidad: 3,
+                precio_unitario: 3900,
+                subtotal: 11700,
+            },
+            {
+                id: 2,
+                cooperativa_id: 2,
+                pedido_id: 2,
+                producto_id: 3,
+                nombre_producto: 'Miel de abeja',
+                cantidad: 5,
+                precio_unitario: 6500,
+                subtotal: 32500,
+            },
+            {
+                id: 3,
+                cooperativa_id: 1,
+                pedido_id: 3,
+                producto_id: 1,
+                nombre_producto: 'Quinoa real',
+                cantidad: 2,
+                precio_unitario: 4200,
+                subtotal: 8400,
+            },
+        ],
         movimientos_stock: DATOS_BASE.movimientos_stock.map((item) => ({ ...item })),
     };
 }
@@ -234,6 +290,7 @@ describe('API de estadísticas de ventas', () => {
 
         expect(respuesta.estado).toBe(200);
         expect(respuesta.cuerpo).toMatchObject({
+            fuente: 'ventas',
             periodo: { desde: '2026-01-01', hasta: '2026-03-31' },
             totales: {
                 ingresos: 25750,
@@ -252,21 +309,65 @@ describe('API de estadísticas de ventas', () => {
                     nombre: 'Miel de abeja',
                     unidades_vendidas: 3.5,
                     ingresos: 21450,
+                    precio_promedio: 6128.57,
                     participacion: 0.833,
+                    participacion_unidades: 0.4118,
                 },
                 {
                     producto_id: 4,
                     nombre: 'Mermelada de frutos rojos',
                     unidades_vendidas: 1,
                     ingresos: 3900,
+                    precio_promedio: 3900,
                     participacion: 0.1515,
+                    participacion_unidades: 0.1176,
                 },
                 {
                     producto_id: 6,
                     nombre: 'Té de hierbas',
                     unidades_vendidas: 4,
                     ingresos: 400,
+                    precio_promedio: 100,
                     participacion: 0.0155,
+                    participacion_unidades: 0.4706,
+                },
+            ],
+            productos_por_mes: [
+                {
+                    mes: '2026-01',
+                    ingresos: 15600,
+                    unidades_vendidas: 3,
+                    productos: [
+                        {
+                            producto_id: 3,
+                            nombre: 'Miel de abeja',
+                            unidades_vendidas: 2,
+                            ingresos: 11700,
+                            precio_promedio: 5850,
+                            participacion_ingresos: 0.75,
+                            participacion_unidades: 0.6667,
+                        },
+                        {
+                            producto_id: 4,
+                            nombre: 'Mermelada de frutos rojos',
+                            unidades_vendidas: 1,
+                            ingresos: 3900,
+                            precio_promedio: 3900,
+                            participacion_ingresos: 0.25,
+                            participacion_unidades: 0.3333,
+                        },
+                    ],
+                },
+                {
+                    mes: '2026-02',
+                    ingresos: 10150,
+                    unidades_vendidas: 5.5,
+                },
+                {
+                    mes: '2026-03',
+                    ingresos: 0,
+                    unidades_vendidas: 0,
+                    productos: [],
                 },
             ],
             producto_seleccionado_por_mes: [
@@ -340,6 +441,7 @@ describe('API de estadísticas de ventas', () => {
             '/api/cooperativa/estadisticas/ventas?desde=2026-01-01&hasta=2026-03-31&producto_id=0',
             '/api/cooperativa/estadisticas/ventas?desde=2026-01-01&hasta=2026-03-31&limite=10',
             '/api/cooperativa/estadisticas/ventas?desde=2026-01-01&hasta=2026-03-31&orden_producto=precio',
+            '/api/cooperativa/estadisticas/ventas?desde=2026-01-01&hasta=2026-03-31&fuente=todas',
         ];
 
         for (const ruta of rutasInvalidas) {
@@ -368,6 +470,51 @@ describe('API de estadísticas de ventas', () => {
                 { mes: '2025-12', ingresos: 0, unidades_vendidas: 0 },
             ],
             por_producto: [],
+        });
+    });
+
+    it('permite conmutar entre ventas, pedidos y ambas fuentes respetando aislamiento por cooperativa', async () => {
+        const soloPedidos = await solicitar(
+            '/api/cooperativa/estadisticas/ventas?desde=2026-01-01&hasta=2026-03-31&fuente=pedidos',
+            TOKEN_ADMIN_MIEL,
+        );
+        expect(soloPedidos.estado).toBe(200);
+        expect(soloPedidos.cuerpo).toMatchObject({
+            fuente: 'pedidos',
+            totales: {
+                ingresos: 11700,
+                cantidad_ventas: 1,
+                unidades_vendidas: 3,
+                ticket_promedio: 11700,
+            },
+            por_producto: [
+                {
+                    producto_id: 4,
+                    nombre: 'Mermelada de frutos rojos',
+                    unidades_vendidas: 3,
+                    ingresos: 11700,
+                },
+            ],
+        });
+        expect(JSON.stringify(soloPedidos.cuerpo)).not.toContain('Quinoa real');
+
+        const ambas = await solicitar(
+            '/api/cooperativa/estadisticas/ventas?desde=2026-01-01&hasta=2026-03-31&fuente=ambas',
+            TOKEN_ADMIN_MIEL,
+        );
+        expect(ambas.estado).toBe(200);
+        expect(ambas.cuerpo).toMatchObject({
+            fuente: 'ambas',
+            totales: {
+                ingresos: 37450,
+                cantidad_ventas: 3,
+                unidades_vendidas: 11.5,
+            },
+            por_mes: [
+                { mes: '2026-01', ingresos: 15600, unidades_vendidas: 3 },
+                { mes: '2026-02', ingresos: 10150, unidades_vendidas: 5.5 },
+                { mes: '2026-03', ingresos: 11700, unidades_vendidas: 3 },
+            ],
         });
     });
 });

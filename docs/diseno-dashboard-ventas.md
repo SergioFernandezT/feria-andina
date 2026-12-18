@@ -2,9 +2,13 @@
 
 ## Estado y alcance
 
-Esta propuesta define un dashboard de análisis de ventas accesible solo a usuarios con membresía activa de rol `admin`. El contrato backend está en [api-ventas.md](./api-ventas.md); la pantalla frontend aún queda pendiente.
+Esta propuesta define un dashboard de análisis comercial accesible solo a usuarios con membresía activa de rol `admin`. El contrato backend está en [api-ventas.md](./api-ventas.md).
 
-El dashboard usa exclusivamente ventas directas con estado `confirmada`. Excluye borradores y ventas anuladas. Los pedidos de compradores quedan fuera de estos totales, incluso cuando estén entregados, porque `ventas` y `pedidos` tienen ciclos de vida independientes. No se realizará una conversión implícita de pedidos a ventas.
+Por defecto el dashboard muestra **ventas directas confirmadas** (`fuente=ventas`), excluyendo borradores y anuladas. Además, incorpora un **conmutador explícito de fuente de datos** para alternar entre:
+
+- **Ventas directas (`ventas`):** comprobantes en `ventas.estado = 'confirmada'`.
+- **Pedidos tienda (`pedidos`):** pedidos web no cancelados (`recibido`, `preparado`, `entregado`), sin convertirlos automáticamente en filas de `ventas`.
+- **Consolidado (`ambas`):** vista combinada de ambas fuentes para analizar el total comercial de la cooperativa.
 
 ## Navegación y experiencia frontend
 
@@ -14,32 +18,38 @@ El dashboard usa exclusivamente ventas directas con estado `confirmada`. Excluye
 - Reutilizar la paleta, tarjetas, estados de carga y breakpoints existentes, sin incorporar una biblioteca de gráficos.
 - En móvil, apilar los indicadores y gráficos; permitir desplazamiento horizontal solo en tablas que no puedan adaptarse.
 
-### Filtros
+### Filtros y conmutador
 
-- Rango de fechas, con los últimos 12 meses completos como selección inicial.
+- **Conmutador de fuente (`fuente`):** selector segmentado visible en el encabezado para alternar entre `Ventas directas`, `Pedidos tienda` y `Consolidado`.
+- Rango de fechas, con los últimos 12 meses hasta el día actual como selección inicial (con atajos de *Este mes*, *Últimos 3 meses* y *Últimos 12 meses*).
 - Limitar cada consulta a 60 meses calendario, incluyendo los meses de ambos extremos.
+- Selector de **Mes foco** (un mes puntual del rango o el período completo) para inspeccionar el mix de productos vendidos ese mes; también puede elegirse haciendo clic sobre un mes de la evolución mensual.
 - Selección opcional de producto. Al elegirlo, la serie mensual muestra el comportamiento de ese producto.
-- El período seleccionado afecta a los indicadores y al ranking.
+- El período y la fuente seleccionados afectan indicadores, tortas, matriz de decisión y ranking.
 
 Las fechas que envía el cliente son días calendario `YYYY-MM-DD`, interpretados en `America/Argentina/Buenos_Aires`; el backend aplica límites inclusivos al día final.
 
 ### Contenido
 
 1. **Indicadores**
-   - Ingresos netos confirmados: suma de subtotales después de descuentos.
-   - Ventas confirmadas: cantidad de comprobantes.
+   - Ingresos netos: suma de subtotales después de descuentos (con variación frente al mes anterior cuando hay al menos dos meses).
+   - Operaciones/comprobantes: cantidad de ventas o pedidos según la fuente elegida.
    - Unidades vendidas: suma de cantidades de sus detalles.
-   - Ticket promedio: ingresos netos divididos por ventas confirmadas; mostrar cero si el período no tiene ventas.
-2. **Tendencia mensual**
-   - Barras mensuales de ingresos para el período elegido.
-   - Alternativa para visualizar unidades vendidas.
-   - Meses sin ventas deben aparecer con valor cero, no desaparecer del eje.
-3. **Ventas por producto**
-   - Ranking de los 10 productos principales por ingresos, con cambio de criterio a unidades.
-   - Mostrar nombre, unidades, ingresos y participación sobre las ventas del período.
-   - Seleccionar un producto filtra la tendencia mensual.
-4. **Tabla accesible**
-   - Ofrecer los mismos valores en formato tabular, con encabezados claros, útil para lectores de pantalla y para consultar importes exactos.
+   - Ticket promedio: ingresos netos divididos por comprobantes; mostrar cero si el período no tiene operaciones.
+2. **Panel de decisiones automáticas**
+   - Concentración de ingresos (ej. porcentaje aportado por los principales productos).
+   - Brecha volumen vs facturación (productos con alto porcentaje de unidades pero bajo porcentaje de ingresos).
+   - Productos activos del catálogo sin ventas en el mes foco o período.
+3. **Gráficos de torta (SVG nativo)**
+   - **Participación en ingresos ($):** gráfico de torta/donut comparando cuánto aporta cada producto a la facturación del mes foco (Top 6 + "Otros").
+   - **Participación en cantidad (u.):** gráfico de torta/donut comparando qué porcentaje de las unidades mueve cada producto en el mes foco (Top 6 + "Otros").
+   - Leyenda interactiva y sincronizada con la tabla para accesibilidad por teclado y lectores de pantalla.
+4. **Tendencia mensual**
+   - Barras mensuales de ingresos y unidades para el período elegido; permite seleccionar un mes para actualizar las tortas y decisiones.
+   - Meses sin movimientos deben aparecer con valor cero, no desaparecer del eje.
+5. **Matriz de decisión por producto**
+   - Tabla del mes foco o del período completo con unidades, `% cantidad`, **precio promedio realizado** (`ingresos / unidades`), ingresos, `% ingresos` y clasificación orientativa (*Estrella*, *Alto valor*, *Traccionador*, *Baja rotación*).
+   - Permite ordenar por ingresos o unidades y filtrar la tendencia mensual por producto.
 
 ### Estados de interfaz
 
@@ -55,58 +65,19 @@ Query propuesta:
 
 - `desde`: fecha inicial `YYYY-MM-DD`, obligatoria.
 - `hasta`: fecha final `YYYY-MM-DD`, obligatoria e inclusiva.
+- `fuente`: `ventas`, `pedidos` o `ambas` (opcional, por defecto `ventas`).
 - `producto_id`: entero positivo opcional para solicitar el desglose mensual de un producto.
 - `orden_producto`: criterio opcional para ordenar el ranking (`ingresos` o `unidades`), por defecto `ingresos`.
 
-El endpoint requiere una membresía activa con rol `admin`. La cooperativa se obtiene del contexto autenticado; no acepta `cooperativa_id` en query ni body. El vendedor recibe `403`.
-
-Respuesta propuesta:
-
-```json
-{
-  "periodo": {
-    "desde": "2026-01-01",
-    "hasta": "2026-12-31"
-  },
-  "totales": {
-    "ingresos": 125000.5,
-    "cantidad_ventas": 32,
-    "unidades_vendidas": 84.5,
-    "ticket_promedio": 3906.27
-  },
-  "por_mes": [
-    {
-      "mes": "2026-01",
-      "ingresos": 8500,
-      "unidades_vendidas": 6
-    }
-  ],
-  "por_producto": [
-    {
-      "producto_id": 12,
-      "nombre": "Miel de abeja",
-      "unidades_vendidas": 14.5,
-      "ingresos": 43500,
-      "participacion": 0.348
-    }
-  ],
-  "producto_seleccionado_por_mes": null
-}
-```
-
-Cuando se envía `producto_id`, `producto_seleccionado_por_mes` contiene la serie mensual de ese producto. Las métricas se agregan en el servidor para evitar descargar todos los detalles de venta al navegador.
-
-Errores propuestos: `400` para fechas, período o producto inválidos; `401` para usuario no autenticado; `403` para rol sin permisos; `404` para producto fuera de la cooperativa; `500` para errores internos, usando `{ "error": "..." }`.
+El contrato completo de respuesta (incluyendo `fuente`, `precio_promedio`, `participacion_unidades` y `productos_por_mes`) está documentado en [api-ventas.md](./api-ventas.md).
 
 ### Regla de cálculo
 
-- Filtrar `ventas.cooperativa_id` por la membresía autenticada y `ventas.estado = 'confirmada'`.
-- Filtrar fechas desde el inicio de `desde` hasta antes del día siguiente a `hasta`, usando la zona horaria de negocio.
-- Calcular ingresos sumando `detalle_venta.subtotal`; no recalcularlos con el precio actual de `productos`.
-- Agrupar por `ventas.fecha` para los totales mensuales.
-- Agrupar por `detalle_venta.producto_id` para el ranking. Usar el ID como identidad estable del producto.
-- Incluir meses sin movimientos como cero en la respuesta, para mantener una serie continua.
-- No unir ni sumar filas de `pedidos` o `detalle_pedido`.
+- Filtrar `ventas.cooperativa_id` y `pedidos.cooperativa_id` por la membresía autenticada, aplicando `ventas.estado = 'confirmada'` y `pedidos.estado <> 'cancelado'` según la `fuente` solicitada.
+- Filtrar fechas desde el inicio de `desde` hasta antes del día siguiente a `hasta`, usando la zona horaria de negocio (`ventas.fecha` para ventas y `pedidos.creado_en` para pedidos).
+- Calcular ingresos sumando `detalle_venta.subtotal` y/o `detalle_pedido.subtotal`; no recalcularlos con el precio actual de `productos`.
+- Agrupar por mes para `por_mes` y por `(mes, producto_id)` para `productos_por_mes`, manteniendo los meses sin movimientos en cero.
+- No mezclar `pedidos` dentro de `fuente=ventas`, ni convertir pedidos en filas de `ventas`.
 
 ### Brecha de datos actual
 
@@ -148,7 +119,6 @@ Los errores de API se muestran con opción de reintento y no se presentan como d
 
 ## Fuera de alcance
 
-- Incluir pedidos entregados o fusionar pedidos con ventas.
-- Convertir pedidos a ventas.
-- Registrar ventas desde el dashboard.
+- Convertir automáticamente pedidos en filas de `ventas`.
+- Registrar ventas directas desde el dashboard.
 - Exportar informes, pronósticos, comparación interanual o desglose por vendedor.
