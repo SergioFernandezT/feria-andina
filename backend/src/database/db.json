@@ -1,0 +1,202 @@
+{
+    "cooperativas": [
+        {
+            "id": 1,
+            "nombre": "Cooperativa Valle Verde",
+            "creada_en": "2026-12-01T10:00:00Z"
+        },
+        {
+            "id": 2,
+            "nombre": "Cooperativa Miel del Norte",
+            "creada_en": "2026-12-01T10:15:00Z"
+        },
+        {
+            "id": 3,
+            "nombre": "Cooperativa Textiles de la Puna",
+            "creada_en": "2026-12-01T10:30:00Z"
+        }
+    ],
+    "usuarios": [
+        {
+            "id": 1,
+            "nombre": "Lucía Fernández",
+            "email": "lucia.fernandez@example.com",
+            "activo": true,
+            "creado_en": "2026-12-02T09:00:00Z"
+        },
+        {
+            "id": 2,
+            "nombre": "Mateo Rojas",
+            "email": "mateo.rojas@example.com",
+            "activo": true,
+            "creado_en": "2026-12-02T09:10:00Z"
+        },
+        {
+            "id": 3,
+            "nombre": "Sofía Quispe",
+            "email": "sofia.quispe@example.com",
+            "activo": true,
+            "creado_en": "2026-12-02T09:20:00Z"
+        }
+    ],
+    "credenciales_usuario": [],
+    "sesiones_refresh": [],
+    "productos": [
+        {
+            "id": 1,
+            "cooperativa_id": 1,
+            "sku": "VV-001",
+            "nombre": "Quinoa real",
+            "descripcion": "Bolsa de 1 kg",
+            "precio": 4200.00,
+            "activo": true,
+            "creado_en": "2026-12-03T11:00:00Z"
+        },
+        {
+            "id": 2,
+            "cooperativa_id": 1,
+            "sku": "VV-002",
+            "nombre": "Harina de maíz",
+            "descripcion": "Bolsa de 1 kg",
+            "precio": 1800.00,
+            "activo": true,
+            "creado_en": "2026-12-03T11:05:00Z"
+        },
+        {
+            "id": 3,
+            "cooperativa_id": 2,
+            "sku": "MN-001",
+            "nombre": "Miel de abeja",
+            "descripcion": "Frasco de 500 g",
+            "precio": 6500.00,
+            "activo": true,
+            "creado_en": "2026-12-03T11:10:00Z"
+        },
+        {
+            "id": 4,
+            "cooperativa_id": 2,
+            "sku": "MN-002",
+            "nombre": "Mermelada de frutos rojos",
+            "descripcion": "Frasco de 300 g",
+            "precio": 3900.00,
+            "activo": true,
+            "creado_en": "2026-12-03T11:15:00Z"
+        },
+        {
+            "id": 5,
+            "cooperativa_id": 3,
+            "sku": "TP-001",
+            "nombre": "Bufanda de lana",
+            "descripcion": "Tejida a mano",
+            "precio": 14500.00,
+            "activo": true,
+            "creado_en": "2026-12-03T11:20:00Z"
+        }
+    ],
+    "existencias": [
+        {
+            "cooperativa_id": 1,
+            "producto_id": 1,
+            "cantidad": 22
+        },
+        {
+            "cooperativa_id": 1,
+            "producto_id": 2,
+            "cantidad": 17
+        },
+        {
+            "cooperativa_id": 2,
+            "producto_id": 3,
+            "cantidad": 11
+        },
+        {
+            "cooperativa_id": 2,
+            "producto_id": 4,
+            "cantidad": 9
+        },
+        {
+            "cooperativa_id": 3,
+            "producto_id": 5,
+            "cantidad": 7
+        }
+    ],
+    "ventas": [
+        {
+            "id": 1,
+            "cooperativa_id": 1,
+            "cliente_id": 1,
+            "vendedor_id": null,
+            "estado": "confirmada",
+            "fecha": "2026-12-04T10:00:00Z"
+        },
+        {
+            "id": 2,
+            "cooperativa_id": 2,
+            "cliente_id": 1,
+            "vendedor_id": null,
+            "estado": "confirmada",
+            "fecha": "2026-12-04T10:30:00Z"
+        }
+    ],
+    "detalle_venta": [
+        {
+            "id": 1,
+            "cooperativa_id": 1,
+            "venta_id": 1,
+            "producto_id": 1,
+            "cantidad": 2,
+            "precio_unitario": 4200.00,
+            "descuento": 0.05,
+            "subtotal": 7980.00
+        },
+        {
+            "id": 2,
+            "cooperativa_id": 1,
+            "venta_id": 1,
+            "producto_id": 2,
+            "cantidad": 1,
+            "precio_unitario": 1800.00,
+            "descuento": 0,
+            "subtotal": 1800.00
+        },
+        {
+            "id": 3,
+            "cooperativa_id": 2,
+            "venta_id": 2,
+            "producto_id": 3,
+            "cantidad": 1,
+            "precio_unitario": 6500.00,
+            "descuento": 0,
+            "subtotal": 6500.00
+        }
+    ],
+    "movimientos_stock": [
+        {
+            "id": 1,
+            "cooperativa_id": 1,
+            "producto_id": 1,
+            "venta_id": 1,
+            "tipo": "venta",
+            "variacion": -2,
+            "creado_en": "2026-12-04T10:00:00Z"
+        },
+        {
+            "id": 2,
+            "cooperativa_id": 1,
+            "producto_id": 2,
+            "venta_id": 1,
+            "tipo": "venta",
+            "variacion": -1,
+            "creado_en": "2026-12-04T10:00:00Z"
+        },
+        {
+            "id": 3,
+            "cooperativa_id": 2,
+            "producto_id": 3,
+            "venta_id": 2,
+            "tipo": "venta",
+            "variacion": -1,
+            "creado_en": "2026-12-04T10:30:00Z"
+        }
+    ]
+}
