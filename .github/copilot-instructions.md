@@ -1,0 +1,1 @@
+Planifica antes de comenzar a escribir código. Antes de empezar a codificar, asegúrate de tener un plan claro sobre lo que quieres lograr y cómo vas a hacerlo. Esto incluye definir los requisitos, diseñar la arquitectura y decidir qué tecnologías y herramientas utilizarás. Un buen plan puede ayudarte a evitar problemas y a mantener el proyecto organizado.
