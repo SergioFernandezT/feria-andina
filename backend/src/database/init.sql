@@ -57,17 +57,14 @@ CREATE TABLE existencias (
         REFERENCES productos(cooperativa_id, id)
 );
 
--- Cada compra pertenece a una cooperativa; comprar en otra crea otra venta.
 CREATE TABLE ventas (
     id              bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
     cooperativa_id  bigint NOT NULL,
-    cliente_id      bigint NOT NULL REFERENCES usuarios(id),
-    vendedor_id     bigint,
+    vendedor_id     bigint NOT NULL,
     estado          text NOT NULL DEFAULT 'confirmada'
                     CHECK (estado IN ('borrador', 'confirmada', 'anulada')),
     fecha           timestamptz NOT NULL DEFAULT now(),
     UNIQUE (cooperativa_id, id),
-    FOREIGN KEY (cooperativa_id) REFERENCES cooperativas(id),
     FOREIGN KEY (cooperativa_id, vendedor_id)
         REFERENCES cooperativa_usuarios(cooperativa_id, usuario_id)
 );
@@ -113,9 +110,6 @@ CREATE TABLE movimientos_stock (
 
 CREATE INDEX ventas_cooperativa_fecha_idx
     ON ventas(cooperativa_id, fecha DESC);
-
-CREATE INDEX ventas_cliente_fecha_idx
-    ON ventas(cliente_id, fecha DESC);
 
 CREATE INDEX movimientos_stock_producto_fecha_idx
     ON movimientos_stock(cooperativa_id, producto_id, creado_en DESC);

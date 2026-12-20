@@ -1,12 +1,14 @@
-import express, { Request, Response } from 'express';
+import { crearAplicacion } from './aplicacion';
 
-const app = express();
 const PORT = 3000;
+const secretoJwt = process.env.AUTH_JWT_SECRET;
 
-app.get('/', (req: Request, res: Response) => {
-    res.send('Express funcionando con TypeScript');
-});
+if (!secretoJwt) {
+    throw new Error('Falta configurar AUTH_JWT_SECRET en el entorno');
+}
 
-app.listen(PORT, () => {
+const aplicacion = crearAplicacion(secretoJwt);
+
+aplicacion.listen(PORT, () => {
     console.log(`Servidor en http://localhost:${PORT}`);
 });
